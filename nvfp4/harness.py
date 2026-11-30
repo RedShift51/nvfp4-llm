@@ -217,13 +217,47 @@ def port_alive():
         return False
 
 
+def _vllm_procs(pattern=r"vllm|EngineCore|VLLM"):
+    """All live processes (except us) whose name/cmdline looks like vllm. Uses psutil: the slim image has NO pkill."""
+    import psutil
+    me = {os.getpid(), os.getppid()}
+    out = []
+    for pr in psutil.process_iter(["pid", "name", "cmdline"]):
+        try:
+            if pr.info["pid"] in me:
+                continue
+            txt = (pr.info["name"] or "") + " " + " ".join(pr.info["cmdline"] or [])
+            if re.search(pattern, txt) and "bench_main" not in txt and "modal" not in txt.lower():
+                out.append(pr)
+        except Exception:
+            pass
+    return out
+
+
+def kill_procs(pattern, sig_first=signal.SIGINT, wait=6):
+    import psutil
+    procs = _vllm_procs(pattern)
+    log.info("kill_procs(%s): %s", pattern, [(p.pid, (p.info["name"] or "")[:30]) for p in procs])
+    for p in procs:
+        try:
+            p.send_signal(sig_first)
+        except Exception:
+            pass
+    psutil.wait_procs(procs, timeout=wait)
+    for p in _vllm_procs(pattern):
+        try:
+            p.kill()
+        except Exception:
+            pass
+    return len(procs)
+
+
 def kill_all_vllm(timeout=90):
     """SIGINT, then SIGKILL, for the API server AND its EngineCore children; wait until the port is closed and GPU memory is freed."""
-    # [x] bracket trick: otherwise pkill -f matches the `sh -c` running this very command line and kills it
-    sh("pkill -INT -f '[v]llm serve'; pkill -INT -f '[E]ngineCore'; sleep 4; pkill -9 -f '[v]llm serve'; pkill -9 -f '[E]ngineCore'; pkill -9 -f '[V]LLM'; true")
+    kill_procs(r"vllm|EngineCore|VLLM")
     t0 = time.time()
     while time.time() - t0 < timeout:
-        used = (sh("nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits").split() or ["nan"])[0]
+        used = (sh("nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits", quiet=True).split() or ["nan"])[0]
         try:
             used_ok = float(used) < 600
         except ValueError:
@@ -232,7 +266,8 @@ def kill_all_vllm(timeout=90):
             log.info("vllm killed, port free, gpu mem %s MiB (%.0fs)", used, time.time() - t0)
             return
         time.sleep(2)
-    raise RuntimeError("could not free port/GPU after killing vllm: refusing to start the next server (would measure the old one)")
+    left = [(p.pid, (p.info["name"] or "")[:30]) for p in _vllm_procs()]
+    raise RuntimeError(f"could not free port/GPU after killing vllm (still alive: {left}): refusing to start the next server (would measure the old one)")
 
 
 def chat(prompt, max_tokens=64):
@@ -272,7 +307,7 @@ def bench_serve(tag, model_dir, dataset_args, conc, num_prompts, meta, sharegpt_
         log = sh(cmd, timeout=timeout)
     except subprocess.TimeoutExpired:
         samp.stop()
-        sh('pkill -9 -f "[v]llm bench" ; true')
+        kill_procs(r"vllm bench", signal.SIGKILL, wait=2)
         raise RuntimeError(f"bench hung > {timeout}s, killed: {cmd}")
     wall = time.time() - t0
     gpu = samp.stop()

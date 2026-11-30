@@ -50,7 +50,7 @@ def build_image(extra_env=None):
     """One image for every stage: vllm 0.34.0 + FlashInfer 0.7.3 AOT kernels (sm_89 / sm_100a / sm_120f), nvcc + ninja visible to vllm.
     The build FAILS if vllm would still print 'FlashInfer kernels are disabled' (that would measure a different backend)."""
     import modal
-    return (modal.Image.debian_slim(python_version="3.12").apt_install("build-essential")
+    return (modal.Image.debian_slim(python_version="3.12").apt_install("build-essential", "procps")
             .pip_install("vllm==0.34.0", "pandas", "datasets")
             .pip_install("flashinfer-jit-cache==0.7.3", "ninja", extra_index_url="https://flashinfer.ai/whl/cu130")
             .run_commands(  # vllm looks for nvcc in CUDA_HOME / PATH / /usr/local/cuda; the pip nvcc lives under site-packages/nvidia

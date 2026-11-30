@@ -203,8 +203,8 @@ def run(profile: str) -> dict:
 
 @app.local_entrypoint()
 def main():
-    rep = run.remote(PROFILE)
-    os.makedirs("results", exist_ok=True)
-    json.dump(rep, open(f"results/{PROFILE}_summary.json", "w"), indent=1, default=str)
-    print(rep.get("cost"), "| truncated:", rep.get("truncated"), "| gate:", rep.get("gate"))
-    print((rep.get("error") or "")[-1500:])
+    """spawn(), not remote(): the run lives entirely on Modal's side. A remote() call is cancelled when this client loses its connection
+    (that cut the first L4 smoke run short). Poll the volume instead: debug_<profile>.log and <profile>_summary.json."""
+    fc = run.spawn(PROFILE)
+    print(f"spawned {PROFILE}: call id {fc.object_id}")
+    print(f"watch:  modal volume get {RESULTS_VOL_NAME} debug_{PROFILE}.log . --force ; summary: {PROFILE}_summary.json")
