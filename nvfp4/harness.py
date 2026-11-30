@@ -154,9 +154,23 @@ class Server:
         self.log = open(self.logpath, "w")
         self.p = subprocess.Popen(cmd, shell=True, stdout=self.log, stderr=subprocess.STDOUT, env=env)
 
+    def _progress(self):
+        """One short line of the server log (carriage-return progress bars collapsed) so the sidecar shows what startup is doing."""
+        try:
+            with open(self.logpath, "rb") as f:
+                f.seek(0, 2); f.seek(max(0, f.tell() - 3000))
+                last = f.read().decode(errors="replace").replace("\r", "\n").strip().splitlines()
+            return (last[-1] if last else "")[:200]
+        except Exception:
+            return ""
+
     def wait_ready(self, timeout=900):
         t0 = time.time()
+        last_log = 0.0
         while time.time() - t0 < timeout:
+            if time.time() - last_log > 30:
+                last_log = time.time()
+                log.info("waiting for %s server (%.0fs): %s", self.name, time.time() - t0, self._progress())
             if self.p.poll() is not None:
                 raise RuntimeError(f"server exited early, rc={self.p.returncode}\n" + self.tail(60))
             root = None

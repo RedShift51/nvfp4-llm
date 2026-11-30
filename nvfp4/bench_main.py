@@ -11,6 +11,7 @@ Every run writes its own JSON at once; the sidecar log /results/debug_<profile>.
 import json
 import os
 import random
+import threading
 import time
 import traceback
 
@@ -50,11 +51,11 @@ def _grid(kind):
 
 PROFILES = {
     "l4_smoke": dict(gpu="L4", price="L4", cap=(8, 9), models={"bf16": "dbg_bf16", "nvfp4": "dbg_nvfp4"}, max_s=20 * 60,
-                     cpu=None, gate_required=False, warm=16, grid=_grid("smoke"), precision_order=["nvfp4", "bf16"], bench_timeout=240),
-    "rtx6000": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=45 * 60,
-                    cpu=8, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+                     cpu=None, ready_timeout=600, gate_required=False, warm=16, grid=_grid("smoke"), precision_order=["nvfp4", "bf16"], bench_timeout=240),
+    "rtx6000": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=80 * 60,
+                    cpu=8, ready_timeout=3600, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
     "b200": dict(gpu="B200", price="B200", cap=(10, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=55 * 60,
-                 cpu=8, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+                 cpu=8, ready_timeout=1500, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
 }
 CFG = PROFILES[PROFILE]
 
@@ -125,6 +126,7 @@ def _run(profile: str, run_id: str) -> dict:
         rep["discrepancies"].append("slice B top point uses ISL=8000, not 8192: --max-model-len is 8192 and OSL=128 must fit")
     rep["discrepancies"].append("number of prompts grows with concurrency (8*C, min 40, max 1000) instead of 1000 everywhere: 1000 prompts at C=1 is hours")
     rep["discrepancies"].append("one server per precision: the kernel profile (gate, categories, Amdahl) is taken with CUDA graphs ON, batch 1, instead of a separate --enforce-eager server (saves 2 server starts)")
+    rep["autotune"] = "FlashInfer fp4_gemm autotune ON (vLLM default), cache persisted in volume nvfp4-b200-cache"
     rep["discrepancies"].append("FP8 skipped in the first round (as the task file says)")
     order = CFG["precision_order"]
     sg = f"--dataset-name sharegpt --dataset-path {SHAREGPT}"
@@ -148,8 +150,17 @@ def _run(profile: str, run_id: str) -> dict:
                 log.info("RESUME: %s already complete (%d points), no server start", prec, len(grid))
                 continue
             srv = H.Server(md, f"main_{prec}", extra_args=H.profiler_arg(f"/tmp/prof_{prec}"))
+            stop_commit = threading.Event()
+
+            def _commit_cache():                                # autotune/compile caches reach the volume every 30 s, not only at the end
+                while not stop_commit.wait(30):
+                    try:
+                        cvol.commit()
+                    except Exception:
+                        pass
+            threading.Thread(target=_commit_cache, daemon=True).start()
             try:
-                ready = srv.wait_ready(min(900, guard.remaining(900)))
+                ready = srv.wait_ready(guard.remaining(CFG["ready_timeout"]))
                 rep.setdefault("ready_s", {})[prec] = ready
                 try:
                     cvol.commit()                                   # push the freshly built compile caches now, a preemption must not lose them
@@ -196,6 +207,7 @@ def _run(profile: str, run_id: str) -> dict:
                     log.info("RESULT %-28s %8.1f tok/s  ttft %6.1f ms  tpot %5.2f ms  util %.0f%%  %s", row["tag"], row["out_tok_s"], row["ttft_mean"],
                              row["tpot_mean"] or -1, row["util_mean"] or -1, row["gpu_extra"])
             finally:
+                stop_commit.set()
                 srv.stop()
     except Exception:
         rep["error"] = traceback.format_exc()

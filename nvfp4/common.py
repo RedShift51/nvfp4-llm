@@ -59,5 +59,5 @@ def build_image(extra_env=None):
                 "mkdir -p /usr/local/cuda/bin && ln -sf $NV /usr/local/cuda/bin/nvcc",
                 "python -c \"from vllm.utils.flashinfer import has_flashinfer, has_flashinfer_cubin; "
                 "print('cubin', has_flashinfer_cubin()); assert has_flashinfer(), 'flashinfer still disabled'\"")
-            .env({"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "CUDA_HOME": "/usr/local/cuda", "VLLM_CACHE_ROOT": "/cache/vllm", "TORCHINDUCTOR_CACHE_DIR": "/cache/inductor", "TRITON_CACHE_DIR": "/cache/triton", "FLASHINFER_WORKSPACE_BASE": "/cache", **(extra_env or {})})
+            .env({"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "CUDA_HOME": "/usr/local/cuda", "VLLM_CACHE_ROOT": "/cache/vllm", "TORCHINDUCTOR_CACHE_DIR": "/cache/inductor", "TRITON_CACHE_DIR": "/cache/triton", "FLASHINFER_WORKSPACE_BASE": "/cache", "VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR": "/cache/flashinfer_autotune", **(extra_env or {})})
             .add_local_python_source("common", "harness"))
