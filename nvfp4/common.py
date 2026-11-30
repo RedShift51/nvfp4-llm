@@ -7,6 +7,7 @@ HARD_CAP_USD = 15.0
 TARGET_USD = 8.0
 
 VOL_NAME = "nvfp4-b200-weights"      # model weights + ShareGPT, downloaded once (stage 0)
+CACHE_VOL_NAME = "nvfp4-b200-cache"      # vllm/inductor/triton/flashinfer compile caches (per GPU arch; warm after the first run)
 RESULTS_VOL_NAME = "nvfp4-b200-results"  # per-run JSONs, written right after each run
 
 # Pinned revisions (resolved from the HF API on 2026-11-30)
@@ -58,5 +59,5 @@ def build_image(extra_env=None):
                 "mkdir -p /usr/local/cuda/bin && ln -sf $NV /usr/local/cuda/bin/nvcc",
                 "python -c \"from vllm.utils.flashinfer import has_flashinfer, has_flashinfer_cubin; "
                 "print('cubin', has_flashinfer_cubin()); assert has_flashinfer(), 'flashinfer still disabled'\"")
-            .env({"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "CUDA_HOME": "/usr/local/cuda", **(extra_env or {})})
+            .env({"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "CUDA_HOME": "/usr/local/cuda", "VLLM_CACHE_ROOT": "/cache/vllm", "TORCHINDUCTOR_CACHE_DIR": "/cache/inductor", "TRITON_CACHE_DIR": "/cache/triton", "FLASHINFER_WORKSPACE_BASE": "/cache", **(extra_env or {})})
             .add_local_python_source("common", "harness"))

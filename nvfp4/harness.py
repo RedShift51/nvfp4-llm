@@ -317,14 +317,14 @@ def bench_serve(tag, model_dir, dataset_args, conc, num_prompts, meta, sharegpt_
     rec = {"tag": tag, "meta": meta, "cmd": cmd, "wall_s": wall, "gpu": gpu, "result": r, "log_tail": log[-1500:],
            "capability": capability, "gpu_name": sh("nvidia-smi --query-gpu=name --format=csv,noheader"), "model_dir": model_dir}
     if r.get("completed") != num_prompts or r.get("failed"):
-        json.dump(rec, open(out, "w"), indent=1)
+        json.dump(rec, open(out + ".invalid", "w"), indent=1)    # not out: bench_main reuses existing <tag>.json on restart
         raise RuntimeError(f"bench {tag}: completed={r.get('completed')} failed={r.get('failed')} of {num_prompts}; numbers invalid")
     m_osl = re.search(r"--random-output-len\s+(\d+)", dataset_args)
     if is_random and m_osl:
         want, got = num_prompts * int(m_osl.group(1)), r.get("total_output_tokens")
         rec["osl_check"] = {"expected_tokens": want, "got_tokens": got}
         if got is None or abs(got - want) > 0.02 * want:
-            json.dump(rec, open(out, "w"), indent=1)
+            json.dump(rec, open(out + ".invalid", "w"), indent=1)
             raise RuntimeError(f"bench {tag}: output tokens {got} != expected {want} (+-2%): the shape is not what we claim")
     json.dump(rec, open(out, "w"), indent=1)
     return rec
