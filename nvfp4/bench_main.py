@@ -50,11 +50,11 @@ def _grid(kind):
 
 PROFILES = {
     "l4_smoke": dict(gpu="L4", price="L4", cap=(8, 9), models={"bf16": "dbg_bf16", "nvfp4": "dbg_nvfp4"}, max_s=20 * 60,
-                     gate_required=False, warm=16, grid=_grid("smoke"), precision_order=["nvfp4", "bf16"], bench_timeout=240),
+                     cpu=None, gate_required=False, warm=16, grid=_grid("smoke"), precision_order=["nvfp4", "bf16"], bench_timeout=240),
     "rtx6000": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=45 * 60,
-                    gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+                    cpu=8, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
     "b200": dict(gpu="B200", price="B200", cap=(10, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=55 * 60,
-                 gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+                 cpu=8, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
 }
 CFG = PROFILES[PROFILE]
 
@@ -151,6 +151,10 @@ def _run(profile: str, run_id: str) -> dict:
             try:
                 ready = srv.wait_ready(min(900, guard.remaining(900)))
                 rep.setdefault("ready_s", {})[prec] = ready
+                try:
+                    cvol.commit()                                   # push the freshly built compile caches now, a preemption must not lose them
+                except Exception:
+                    log.exception("cache commit failed")
                 facts = srv.startup_facts()
                 rep["kv"][prec] = facts
                 rep["eager"][prec] = {"ready_s": ready, "startup": facts,
@@ -231,7 +235,7 @@ def _run(profile: str, run_id: str) -> dict:
 
 
 @app.function(image=build_image({"NVFP4_PROFILE": PROFILE}), gpu=CFG["gpu"], volumes={"/weights": wvol, "/results": rvol, "/cache": cvol}, timeout=int(CFG["max_s"] * 1.1),
-              scaledown_window=2, max_containers=1, retries=0)
+              scaledown_window=2, max_containers=1, retries=0, cpu=CFG["cpu"])
 def run(profile: str, run_id: str) -> dict:
     return _run(profile, run_id)
 

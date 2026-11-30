@@ -15,7 +15,7 @@ MODELS = {
     "bf16":      ("Qwen/Qwen3-32B",              "9216db5781bf21249d130ec9da846c4624c16137"),
     "nvfp4":     ("RedHatAI/Qwen3-32B-NVFP4",    "10a4cab9378ab938be865492b96ff42faff11c3f"),
     # stage-1 debug pair: same base model (Qwen3-0.6B), W4A4 compressed-tensors nvfp4
-    "dbg_bf16":  ("Qwen/Qwen3-0.6B",             None),
+    "dbg_bf16":  ("Qwen/Qwen3-0.6B",             "c1899de289a04d12100db370d81485cdf75e47ca"),
     "dbg_nvfp4": ("mgoin/Qwen3-0.6B-NVFP4",      "545def2dd2492f4abd75435ccde6dd93d1d93e34"),
 }
 SHAREGPT = ("anon8231489123/ShareGPT_Vicuna_unfiltered", "ShareGPT_V3_unfiltered_cleaned_split.json")
