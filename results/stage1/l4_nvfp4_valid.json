@@ -1,0 +1,240 @@
+{
+ "stage": 1,
+ "env": {
+  "nvidia_smi_q": "Driver Version                                         : 620.70.06 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]\n    Product Name                                       : NVIDIA L4\n    VBIOS Version                                      : 95.04.29.00.07",
+  "torch": "2.14.0+cu130 cuda 13.0",
+  "capability": [
+   8,
+   9
+  ],
+  "vllm": "Version: 0.34.0",
+  "pip_subset": "compressed-tensors                       0.17.0\nflashinfer-python                        0.7.3\nnvidia-cutlass-dsl                       4.8.0\nnvidia-cutlass-dsl-libs-base             4.8.0\nnvidia-cutlass-dsl-libs-core             4.8.0\nnvidia-cutlass-dsl-libs-cu12             4.8.0\nnvidia-cutlass-dsl-libs-cu13             4.8.0\ntransformers                             5.22.2",
+  "clocks_power": "clocks.max.sm [MHz], power.limit [W]\n2040 MHz, 72.00 W"
+ },
+ "runs": [],
+ "discrepancies": [],
+ "models": {
+  "dbg_nvfp4": {
+   "dropped_flags": [],
+   "cmd": "vllm serve /weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34 --served-model-name m --port 8000 --max-model-len 8192 --gpu-memory-utilization 0.85 --kv-cache-dtype auto --max-num-seqs 256 --seed 0 --disable-log-requests --profiler-config '{\"profiler\": \"torch\", \"torch_profiler_dir\": \"/tmp/prof_dbg_nvfp4\"}'",
+   "ready_s": 170.14438462257385,
+   "startup": {
+    "quant_lines": [
+     "(APIServer pid=37) INFO 11-30 10:52:37 [startup.py:38]   \u2588\u2584\u2588\u2580 \u2588     \u2588     \u2588     \u2588  model   /weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34",
+     "(APIServer pid=37) INFO 11-30 10:52:37 [startup.py:96] non-default args: {'model_tag': '/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34', 'model': '/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34', 'max_model_len': 8192, 'served_model_name': ['",
+     "(EngineCore pid=55) INFO 11-30 10:53:24 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34', speculative_config=None, tokenizer='/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e",
+     "(EngineCore pid=55) INFO 11-30 10:53:27 [__init__.py:1305] Using MarlinNvFp4LinearKernel for NVFP4 GEMM",
+     "(EngineCore pid=55) WARNING 11-30 10:53:32 [marlin.py:34] Your GPU does not have native support for FP4 computation but FP4 quantization is being used. Weight-only FP4 compression will be used leveraging the Marlin kernel. This may degrade performance for compute-heavy workloads.",
+     "(APIServer pid=37) INFO 11-30 10:55:01 [wrapper.py:794] Torch profiler enabled. AsyncLLM CPU traces will be collected under /tmp/prof_dbg_nvfp4",
+     "(APIServer pid=37) INFO 11-30 10:55:01 [wrapper.py:248] Torch profiling enabled. Traces will be saved to: /tmp/prof_dbg_nvfp4"
+    ],
+    "backend_lines": [
+     "FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.",
+     "(APIServer pid=37) INFO 11-30 10:52:37 [startup.py:96] non-default args: {'model_tag': '/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34', 'model': '/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34', 'max_model_len': 8192, 'served_model_name': ['",
+     "FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.",
+     "(EngineCore pid=55) INFO 11-30 10:53:24 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e34', speculative_config=None, tokenizer='/weights/hf/mgoin/Qwen3-0.6B-NVFP4/545def2dd2492f4abd75435ccde6dd93d1d93e",
+     "(EngineCore pid=55) INFO 11-30 10:53:25 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_925568b7afad41a9ad908e111d6a10bc backend=nccl",
+     "(EngineCore pid=55) INFO 11-30 10:53:29 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+     "(EngineCore pid=55) INFO 11-30 10:53:29 [flash_attn.py:1131] Using FlashAttention version 2",
+     "(EngineCore pid=55) WARNING 11-30 10:53:34 [topk_topp_sampler.py:126] FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.",
+     "(EngineCore pid=55) INFO 11-30 10:53:51 [backends.py:1110] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/98c103e735/rank_0_0/backbone for vLLM's torch.compile",
+     "(EngineCore pid=55) INFO 11-30 10:53:51 [backends.py:1167] [backbone] Dynamo bytecode transform time: 13.89 s",
+     "(EngineCore pid=55) INFO 11-30 10:54:12 [backends.py:421] [backbone] Compiling a graph for compile range (1, 2048) takes 19.91 s",
+     "(EngineCore pid=55) INFO 11-30 10:54:20 [backends.py:952] collected artifacts: 29 entries, 3 artifacts, 5953363 bytes total"
+    ],
+    "kv_tokens": 158208,
+    "kv_blocks": null,
+    "max_concurrency_at_len": 19.31
+   },
+   "sanity_answer": "The capital of France is Paris.",
+   "profile": {
+    "trace": "/tmp/prof_dbg_nvfp4/rank0.1796036106816091244.pt.trace.json.gz",
+    "total_kernel_us": 167274.99599999972,
+    "top": [
+     {
+      "name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 7, false, c",
+      "share": 0.3630571301881848,
+      "us": 60730.37999999999
+     },
+     {
+      "name": "void marlin::Marlin<1125899906909960l, 562949953487106l, 1125899906909960l, 2814749767172868l, 256, 1, 8, 8, true, 4, 1, false>(int4 const*, int4 const*, int4*,",
+      "share": 0.2429263486576321,
+      "us": 40635.50399999995
+     },
+     {
+      "name": "void marlin::Marlin<1125899906909960l, 562949953487106l, 1125899906909960l, 2814749767172868l, 128, 1, 4, 8, true, 4, 1, false>(int4 const*, int4 const*, int4*,",
+      "share": 0.1733598786037332,
+      "us": 28998.772999999906
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::b",
+      "share": 0.05373501847221693,
+      "us": 8988.524999999998
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cu",
+      "share": 0.04169489862071156,
+      "us": 6974.51399999992
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      "share": 0.017280239540403117,
+      "us": 2890.5519999999688
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_4",
+      "share": 0.01710373378218476,
+      "us": 2861.027000000016
+     },
+     {
+      "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*,",
+      "share": 0.015265473388503295,
+      "us": 2553.531999999991
+     },
+     {
+      "name": "triton_per_fused_fused_add_rms_norm_marlin_gemm_2",
+      "share": 0.01430159950504517,
+      "us": 2392.300000000029
+     },
+     {
+      "name": "triton_per_fused_fused_add_rms_norm_marlin_gemm_0",
+      "share": 0.012940911981848005,
+      "us": 2164.6909999999734
+     },
+     {
+      "name": "triton_poi_fused_marlin_gemm_mul_silu_slice_1",
+      "share": 0.010185521092465037,
+      "us": 1703.7830000000017
+     },
+     {
+      "name": "memcpy32_post",
+      "share": 0.008349998705126113,
+      "us": 1396.7459999999735
+     },
+     {
+      "name": "void marlin::Marlin<1125899906909960l, 562949953487106l, 1125899906909960l, 2814749767172868l, 256, 2, 16, 4, false, 4, 1, false>(int4 const*, int4 const*, int4",
+      "share": 0.006586531318763275,
+      "us": 1101.7619999999997
+     },
+     {
+      "name": "void marlin::Marlin<1125899906909960l, 562949953487106l, 1125899906909960l, 2814749767172868l, 128, 2, 4, 8, false, 4, 1, false>(int4 const*, int4 const*, int4*",
+      "share": 0.0042029114739898215,
+      "us": 703.0420000000003
+     },
+     {
+      "name": "_gumbel_sample_kernel",
+      "share": 0.00365349881700192,
+      "us": 611.1389999999999
+     },
+     {
+      "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at::TensorIteratorBase&",
+      "share": 0.0015175848517132854,
+      "us": 253.85399999999998
+     },
+     {
+      "name": "_gather_block_tables_kernel",
+      "share": 0.0011931669691984345,
+      "us": 199.58699999999993
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::b",
+      "share": 0.0011562218181132126,
+      "us": 193.40700000000004
+     },
+     {
+      "name": "_post_update_kernel",
+      "share": 0.0011055507662364572,
+      "us": 184.93099999999998
+     },
+     {
+      "name": "_combine_sampled_and_draft_tokens_kernel",
+      "share": 0.0009857480432999104,
+      "us": 164.89100000000005
+     },
+     {
+      "name": "_get_num_sampled_and_rejected_kernel",
+      "share": 0.000977940540497758,
+      "us": 163.58500000000004
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_1",
+      "share": 0.000847299377606921,
+      "us": 141.73199999999997
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      "share": 0.0007849350060662995,
+      "us": 131.3
+     },
+     {
+      "name": "triton_per_fused__to_copy_embedding_marlin_gemm_rms_norm_0",
+      "share": 0.0007766910961396775,
+      "us": 129.92099999999996
+     },
+     {
+      "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",
+      "share": 0.0007724585448503032,
+      "us": 129.21300000000008
+     }
+    ],
+    "category_share": {
+     "gemm_other": 0.828337523917801,
+     "attention": 0.11185161229954499,
+     "norm_act": 0.036527354034430796,
+     "other": 0.0232835097482231
+    },
+    "fp4_pattern_share": 0.0,
+    "marlin_share": 0.4652803937296163,
+    "fp4_path_confirmed": false
+   }
+  }
+ },
+ "bench_help_head": "W1130 10:51:21.874000 21 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead\nW1130 10:51:21.874000 21 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead\nW1130 10:51:21.875000 21 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead\nFlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.\nusage: vllm bench serve [options]\n\nBenchmark the online serving throughput.\n\noptions:\n  --append-result       Append the benchmark result to the existing json file.\n                        (default: False)\n  --backend {vllm,openai,openai-chat,openai-responses,openai-audio,openai-embeddings,openai-embeddings-chat,openai-embeddings-clip,openai-embeddings-vlm2vec,infinity-embeddings,infinity-embeddings-clip,vllm-pooling,vllm-rerank}\n                        The type of backend or endpoint to use for the\n                        benchmark. (default: openai)\n  --base-url BASE_URL   Server or API base url if not using http host and\n                        port. (default: None)\n  --burstiness BURSTINESS\n                        Burstiness factor of the request generation. Only take\n                        effect when request_rate is not inf. Default value is\n                        1, which follows Poisson process. Otherwise, the\n                        request intervals follow a gamma distribution. A lower\n                        burstiness value (0 < burstiness < 1) results in more\n                        bursty requests. A higher burstiness value (burstiness\n                        > 1) results in a more uniform arrival of requests.\n                        (default: 1.0)\n  --chat-template-kwargs CHAT_TEMPLATE_KWARGS\n                        A JSON string of kwargs forwarded to the tokenizer's\n                        apply_chat_template when a dataset renders prompts\n                        client-side (e.g. custom / speed_bench). Example:\n                        '{\"thinking\": true}' to enable reasoning models.\n                        (default: None)\n  --dataset-name {sharegpt,burstgpt,random,random-mm,random-rerank,hf,custom,custom_audio,custom_image,prefix_repetition,spec_bench,speed_bench,timed_trace}\n                        Name of the dataset to benchmark on. (default: random)\n  --dataset-path DATASET_PATH\n                        Path to the ShareGPT dataset or the HF dataset ID if\n                        using HF dataset. (default: None)\n  --disable-shuffle     Disable shuffling of dataset samples for deterministic\n                        ordering. (default: False)\n  --disable-tqdm        Specify to disable tqdm progress bar. (default: False)\n  --enable-multimodal-chat\n                        Enable multimodal chat transformation for datasets\n                        that support it. (default: False)\n  --endpoint ENDPOINT   API endpoint. (default: /v1/completions)\n  --extra-body EXTRA_BODY\n                        A JSON string representing extra body parameters to\n                        include in each request.Example:\n                        '{\"chat_template_kwargs\":{\"enable_thinking\":false}}'\n                        (default: None)\n  --goodput GOODPUT [GOODPUT ...]\n                        Specify service level objectives for goodput as\n                        \"KEY:VALUE\" pairs, where the key is a metric name, and\n                        the value is in milliseconds. Multiple \"KEY:VALUE\"\n                        pairs can be provided, separated by spaces. Allowed\n                        request level metric names are \"ttft\", \"tpot\", \"e2el\".\n                        For more context on the definition of goodput, refer\n                        to DistServe paper: https://arxiv.org/pdf/2401.09670\n                        and the blog: https://hao-ai-\n                        lab.github.io/blogs/distserve (default: None)\n  --header [KEY=VALUE ...]\n                        Key-value pairs (e.g, --header x-additional-\n                        info=0.3.3) for headers to be passed with each\n                        request. These headers override per backend constants\n                        and values set via environment variable, and will be\n                        overridden by other arguments (such as request ids).\n                        (default: None)\n  --host HOST\n  --ignore-eos          Set ignore_eos flag when sending the benchmark\n                        request.Warning: ignore_eos is not supported in\n                        deepspeed_mii and tgi. (default: False)\n  --input-len INPUT_LEN\n                        General input length for datasets. Maps to --random-\n                        input-len. If not specified, uses dataset defaults.\n                        (default: None)\n  --insecure            Disable SSL certificate verification. Use this option\n                        when connecting to servers with self-signed\n                        certificates. (default: False)\n  --label LABEL         The label (prefix) of the benchmark results. If not\n                        specified, the value of '--backend' will be used as\n                        the label. (default: None)\n  --logprobs LOGPROBS   Number of logprobs-per-token to compute & return as\n                        part of the request. If unspecified, then either (1)\n                        if beam search is disabled, no logprobs are computed &\n                        a single dummy logprob is returned for each token; or\n                        (2) if beam search is enabled 1 logprob per token is\n                        computed (default: None)\n  --lora-assignment {random,round-robin}\n                        Strategy for assigning LoRA modules to requests.\n                        'random' (default) se",
+ "error": "Traceback (most recent call last):\n  File \"/root/stage1_debug.py\", line 56, in run\n    srv.stop()\n  File \"/root/harness.py\", line 141, in stop\n    kill_all_vllm()\n  File \"/root/harness.py\", line 161, in kill_all_vllm\n    raise RuntimeError(\"could not free port/GPU after killing vllm: refusing to start the next server (would measure the old one)\")\nRuntimeError: could not free port/GPU after killing vllm: refusing to start the next server (would measure the old one)\n",
+ "rows": [
+  {
+   "tag": "s1_dbg_nvfp4_sharegpt_c8",
+   "out_tok_s": 1313.7756726981231,
+   "req_s": 5.955195470278424,
+   "ttft_mean": 40.625025310001206,
+   "ttft_p50": 36.254991500015876,
+   "ttft_p99": 69.75922692001008,
+   "tpot_mean": 5.492022214731448,
+   "completed": 100,
+   "failed": 0,
+   "max_conc_reported": 19,
+   "util_mean": 32.57446808510638,
+   "sm_clock_min": 1605.0
+  },
+  {
+   "tag": "s1_dbg_nvfp4_sharegpt_c32",
+   "out_tok_s": 2383.920090825666,
+   "req_s": 10.806038215972377,
+   "ttft_mean": 81.38794995999831,
+   "ttft_p50": 53.65506749998872,
+   "ttft_p99": 157.88878713999566,
+   "tpot_mean": 9.77710650418259,
+   "completed": 100,
+   "failed": 0,
+   "max_conc_reported": 49,
+   "util_mean": 22.53846153846154,
+   "sm_clock_min": 1440.0
+  },
+  {
+   "tag": "s1_dbg_nvfp4_random_c8",
+   "out_tok_s": 1278.315936997239,
+   "req_s": 19.97368651558186,
+   "ttft_mean": 91.37884671875263,
+   "ttft_p50": 82.09350600000676,
+   "ttft_p99": 152.36605418997954,
+   "tpot_mean": 4.890530957589259,
+   "completed": 64,
+   "failed": 0,
+   "max_conc_reported": 32,
+   "util_mean": 10.607142857142858,
+   "sm_clock_min": 1815.0
+  }
+ ],
+ "same_number_flags": [],
+ "cost": "\u0444\u0430\u043a\u0442\u0438\u0447\u0435\u0441\u043a\u0438 \u043f\u043e\u0442\u0440\u0430\u0447\u0435\u043d\u043e: 505 GPU-\u0441\u0435\u043a\u0443\u043d\u0434 (L4) = $0.112"
+}
