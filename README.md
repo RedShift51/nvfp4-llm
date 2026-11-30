@@ -13,7 +13,7 @@ The experiment definition (questions, hypotheses H2a-H2d, stage plan) is in [doc
 |---|---|---|
 | 0 weights into a Modal Volume | CPU | done |
 | 1 plumbing, Qwen3-0.6B | L4 (sm_89) | **done**, see `results/l4_smoke/` |
-| 2 harness validation against the published 1.9-2.1x | RTX PRO 6000 (sm_120) | not run yet |
+| 2 harness validation against the published 1.9-2.1x | RTX PRO 6000 (sm_120) | **no measurements yet**: server start with FlashInfer autotune did not finish in 60 min, see [docs/FINDINGS.md](docs/FINDINGS.md) |
 | 3 clean pass | B200 (sm_100) | not run yet |
 
 **There are no B200 numbers in this repo yet.** The only numbers here are from an L4, which has no FP4 tensor cores: vLLM runs
@@ -29,6 +29,10 @@ plumbing, they say nothing about Blackwell. L4 run `1130_134557` (Qwen3-0.6B, 32
 Full tables (TTFT/TPOT, H2d, Amdahl) in [results/l4_smoke/1130_134557/REPORT.md](results/l4_smoke/1130_134557/REPORT.md),
 raw per-run JSON and the run log next to it. The L4 stage cost about $0.25 for the final run, about $1 in total including debugging.
 
+## Findings and spend
+
+[docs/FINDINGS.md](docs/FINDINGS.md) has the bugs found and fixed, the cold-autotune finding (FP4 GEMM autotune on RTX PRO 6000 + Qwen3-32B-NVFP4 did not finish in an hour, ~$3.8 spent on that card with no measurements) and the spend log (~$4.9 total so far).
+
 ## Run it
 
 ```
@@ -38,6 +42,7 @@ NVFP4_PROFILE=l4_smoke modal run --detach nvfp4/bench_main.py   # ~$0.25, verifi
 NVFP4_PROFILE=rtx6000  modal run --detach nvfp4/bench_main.py   # ~$2
 NVFP4_PROFILE=b200     modal run --detach nvfp4/bench_main.py   # ~$5
 python nvfp4/make_report.py results/<profile>/<run>/<profile>_summary.json > REPORT.md
+sh nvfp4/watch.sh rtx6000     # live view of a running job: container, sidecar log, vLLM server log tail (read-only, free)
 ```
 
 The run is `spawn()`ed: it lives on Modal's side and survives your laptop going offline. Progress goes to a sidecar log on the
