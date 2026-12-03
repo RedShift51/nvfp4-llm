@@ -159,7 +159,10 @@ def _run(profile: str, run_id: str) -> dict:
                 if prec == "nvfp4":
                     rep["gate"] = g["gate"]
                 for pt in grid:
-                    rep["rows"].append(H.summarize(json.load(open(point_file(pt)))))
+                    rec = json.load(open(point_file(pt)))
+                    row = H.summarize(rec)
+                    row["gpu_extra"] = {k: v for k, v in rec["gpu"].items() if k in ("running_max", "waiting_max", "cpu_core_max_peak", "sm_clock_min", "power_mean")}
+                    rep["rows"].append(row)
                 log.info("RESUME: %s already complete (%d points), no server start", prec, len(grid))
                 continue
             srv = H.Server(md, f"main_{prec}", extra_args=H.profiler_arg(f"/tmp/prof_{prec}"))

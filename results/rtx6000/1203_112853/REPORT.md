@@ -52,43 +52,45 @@
 
 ## Is the GPU the bottleneck? (H2d)
 
-| run | GPU util % | running max | waiting max | busiest CPU core % | min SM clock MHz |
-|---|---|---|---|---|---|
-| bf16_A_c1 (bf16) | 97 | 1.0 | 0.0 | 100 | 2325 |
-| bf16_A_c128 (bf16) | 90 | 62.0 | 103.0 | 100 | 2190 |
-| bf16_A_c32 (bf16) | 77 | 32.0 | 14.0 | 100 | 2205 |
-| bf16_A_c64 (bf16) | 85 | 62.0 | 55.0 | 100 | 2197 |
-| bf16_A_c8 (bf16) | 80 | 8.0 | 0.0 | 100 | 2235 |
-| bf16_B_isl2048 (bf16) | 75 | 31.0 | 23.0 | 100 | 2205 |
-| bf16_B_isl4096 (bf16) | 88 | 16.0 | 27.0 | 27 | 2190 |
-| bf16_B_isl512 (bf16) | 57 | 32.0 | 2.0 | 100 | 2175 |
-| bf16_C_c1 (bf16) | 61 | 0.0 | 0.0 | 33 | 2235 |
-| bf16_C_c32 (bf16) | 84 | 3.0 | 28.0 | 100 | 2167 |
-| bf16_C_c8 (bf16) | 65 | 3.0 | 3.0 | 100 | 2205 |
-| bf16_sharegpt_c1 (bf16) | 97 | 1.0 | 0.0 | 28 | 2190 |
-| bf16_sharegpt_c128 (bf16) | 92 | 128.0 | 31.0 | 100 | 2220 |
-| bf16_sharegpt_c256 (bf16) | 91 | 256.0 | 153.0 | 50 | 2212 |
-| bf16_sharegpt_c32 (bf16) | 87 | 32.0 | 0.0 | 31 | 2310 |
-| bf16_sharegpt_c64 (bf16) | 90 | 64.0 | 2.0 | 100 | 2205 |
-| bf16_sharegpt_c8 (bf16) | 87 | 8.0 | 0.0 | 100 | 2377 |
-| nvfp4_A_c1 (nvfp4) | 94 | None | None | - | - |
-| nvfp4_A_c128 (nvfp4) | 71 | None | None | - | - |
-| nvfp4_A_c32 (nvfp4) | 59 | None | None | - | - |
-| nvfp4_A_c64 (nvfp4) | 59 | None | None | - | - |
-| nvfp4_A_c8 (nvfp4) | 67 | None | None | - | - |
-| nvfp4_B_isl2048 (nvfp4) | 48 | None | None | - | - |
-| nvfp4_B_isl4096 (nvfp4) | 68 | None | None | - | - |
-| nvfp4_B_isl512 (nvfp4) | 41 | None | None | - | - |
-| nvfp4_B_isl8000 (nvfp4) | 80 | None | None | - | - |
-| nvfp4_C_c1 (nvfp4) | 27 | None | None | - | - |
-| nvfp4_C_c32 (nvfp4) | 63 | None | None | - | - |
-| nvfp4_C_c8 (nvfp4) | 32 | None | None | - | - |
-| nvfp4_sharegpt_c1 (nvfp4) | 92 | None | None | - | - |
-| nvfp4_sharegpt_c128 (nvfp4) | 82 | None | None | - | - |
-| nvfp4_sharegpt_c256 (nvfp4) | 82 | None | None | - | - |
-| nvfp4_sharegpt_c32 (nvfp4) | 77 | None | None | - | - |
-| nvfp4_sharegpt_c64 (nvfp4) | 79 | None | None | - | - |
-| nvfp4_sharegpt_c8 (nvfp4) | 75 | None | None | - | - |
+`busiest core mean` is the mean over the run of the busiest CPU core (the honest number); `busiest core peak` is a single-sample maximum (usually one spike at the start of a bench) and says little. GPU stats are read from the per-point raw JSON when the summary row lacks them (rows of a resumed pass carry none).
+
+| run | GPU util % | running max | waiting max | busiest core mean % | busiest core peak % | min SM clock MHz |
+|---|---|---|---|---|---|---|
+| bf16_A_c1 (bf16) | 97 | 1.0 | 0.0 | 8.4 | 100 | 2325 |
+| bf16_A_c128 (bf16) | 90 | 62.0 | 103.0 | 8.9 | 100 | 2190 |
+| bf16_A_c32 (bf16) | 77 | 32.0 | 14.0 | 11.2 | 100 | 2205 |
+| bf16_A_c64 (bf16) | 85 | 62.0 | 55.0 | 9.9 | 100 | 2197 |
+| bf16_A_c8 (bf16) | 80 | 8.0 | 0.0 | 9.9 | 100 | 2235 |
+| bf16_B_isl2048 (bf16) | 75 | 31.0 | 23.0 | 11.1 | 100 | 2205 |
+| bf16_B_isl4096 (bf16) | 88 | 16.0 | 27.0 | 8.8 | 27 | 2190 |
+| bf16_B_isl512 (bf16) | 57 | 32.0 | 2.0 | 11.5 | 100 | 2175 |
+| bf16_C_c1 (bf16) | 61 | 0.0 | 0.0 | 10.8 | 33 | 2235 |
+| bf16_C_c32 (bf16) | 84 | 3.0 | 28.0 | 10.7 | 100 | 2167 |
+| bf16_C_c8 (bf16) | 65 | 3.0 | 3.0 | 13.7 | 100 | 2205 |
+| bf16_sharegpt_c1 (bf16) | 97 | 1.0 | 0.0 | 8.2 | 28 | 2190 |
+| bf16_sharegpt_c128 (bf16) | 92 | 128.0 | 31.0 | 9.5 | 100 | 2220 |
+| bf16_sharegpt_c256 (bf16) | 91 | 256.0 | 153.0 | 9.3 | 50 | 2212 |
+| bf16_sharegpt_c32 (bf16) | 87 | 32.0 | 0.0 | 8.1 | 31 | 2310 |
+| bf16_sharegpt_c64 (bf16) | 90 | 64.0 | 2.0 | 10.0 | 100 | 2205 |
+| bf16_sharegpt_c8 (bf16) | 87 | 8.0 | 0.0 | 8.5 | 100 | 2377 |
+| nvfp4_A_c1 (nvfp4) | 94 | 1.0 | 0.0 | 8.8 | 100 | 2325 |
+| nvfp4_A_c128 (nvfp4) | 71 | 128.0 | 99.0 | 11.2 | 100 | 2325 |
+| nvfp4_A_c32 (nvfp4) | 59 | 32.0 | 15.0 | 11.5 | 100 | 2272 |
+| nvfp4_A_c64 (nvfp4) | 59 | 64.0 | 39.0 | 11.5 | 100 | 2310 |
+| nvfp4_A_c8 (nvfp4) | 67 | 8.0 | 0.0 | 8.5 | 27 | 2310 |
+| nvfp4_B_isl2048 (nvfp4) | 48 | 32.0 | 0.0 | 14.3 | 100 | 2295 |
+| nvfp4_B_isl4096 (nvfp4) | 68 | 32.0 | 25.0 | 11.7 | 100 | 2310 |
+| nvfp4_B_isl512 (nvfp4) | 41 | 32.0 | 0.0 | 14.8 | 100 | 2310 |
+| nvfp4_B_isl8000 (nvfp4) | 80 | 29.0 | 24.0 | 10.2 | 100 | 2265 |
+| nvfp4_C_c1 (nvfp4) | 27 | 0.0 | 0.0 | 16.5 | 100 | 2317 |
+| nvfp4_C_c32 (nvfp4) | 63 | 4.0 | 25.0 | 11.9 | 100 | 2295 |
+| nvfp4_C_c8 (nvfp4) | 32 | 4.0 | 4.0 | 11.3 | 25 | 2317 |
+| nvfp4_sharegpt_c1 (nvfp4) | 92 | 1.0 | 0.0 | 8.4 | 100 | 2317 |
+| nvfp4_sharegpt_c128 (nvfp4) | 82 | 128.0 | 50.0 | 10.7 | 100 | 2325 |
+| nvfp4_sharegpt_c256 (nvfp4) | 82 | 256.0 | 93.0 | 10.1 | 29 | 2287 |
+| nvfp4_sharegpt_c32 (nvfp4) | 77 | 32.0 | 0.0 | 11.2 | 100 | 2310 |
+| nvfp4_sharegpt_c64 (nvfp4) | 79 | 64.0 | 0.0 | 8.8 | 50 | 2287 |
+| nvfp4_sharegpt_c8 (nvfp4) | 75 | 8.0 | 0.0 | 10.8 | 100 | 2325 |
 
 ## Amdahl ceiling
 

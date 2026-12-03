@@ -40,10 +40,24 @@ def main(path):
         n = next((v for (m, s), v in rows.items() if m == "nvfp4" and v["tag"].endswith("_" + pt)), None)
         if b and n:
             w(f"| {pt} | {b['out_tok_s']:.1f} | {n['out_tok_s']:.1f} | **{x['tok_s_ratio']:.2f}** | {f(b['ttft_mean'])}/{f(n['ttft_mean'])} | {f(b['ttft_p99'])}/{f(n['ttft_p99'])} | {f(b['tpot_mean'], 2)}/{f(n['tpot_mean'], 2)} |")
-    w("\n## Is the GPU the bottleneck? (H2d)\n\n| run | GPU util % | running max | waiting max | busiest CPU core % | min SM clock MHz |\n|---|---|---|---|---|---|")
+    w("\n## Is the GPU the bottleneck? (H2d)\n\n"
+      "`busiest core mean` is the mean over the run of the busiest CPU core (the honest number); `busiest core peak` is a single-sample maximum "
+      "(usually one spike at the start of a bench) and says little. GPU stats are read from the per-point raw JSON when the summary row lacks them "
+      "(rows of a resumed pass carry none).\n\n"
+      "| run | GPU util % | running max | waiting max | busiest core mean % | busiest core peak % | min SM clock MHz |\n|---|---|---|---|---|---|---|")
+    import os
+    base = os.path.dirname(os.path.abspath(path))
     for x in sorted(r.get("rows", []), key=lambda x: x["tag"]):
-        e = x.get("gpu_extra", {})
-        w(f"| {x['tag'].split(r['profile'] + '_')[-1]} ({x['model']}) | {f(x.get('util_mean'), 0)} | {e.get('running_max')} | {e.get('waiting_max')} | {f(e.get('cpu_core_max_peak'), 0)} | {f(e.get('sm_clock_min'), 0)} |")
+        e = dict(x.get("gpu_extra") or {})
+        try:
+            raw = json.load(open(os.path.join(base, x["tag"] + ".json")))["gpu"]
+        except Exception:
+            raw = {}
+        for k in ("running_max", "waiting_max", "cpu_core_max_peak", "sm_clock_min"):
+            if e.get(k) is None:
+                e[k] = raw.get(k)
+        cmean = raw.get("cpu_core_max_mean")
+        w(f"| {x['tag'].split(r['profile'] + '_')[-1]} ({x['model']}) | {f(x.get('util_mean'), 0)} | {e.get('running_max')} | {e.get('waiting_max')} | {f(cmean, 1)} | {f(e.get('cpu_core_max_peak'), 0)} | {f(e.get('sm_clock_min'), 0)} |")
     a = r.get("amdahl", {})
     w("\n## Amdahl ceiling\n")
     w(f"- linear (GEMM) share of BF16 kernel time p = **{f(a.get('p_linear_bf16'), 3)}**; ceiling with weights {f(a.get('s_mem'), 2)}x smaller: **{f(a.get('ceiling_s_mem'), 2)}x**; ceiling with infinitely fast linears: {f(a.get('ceiling_s_inf'), 2)}x")
