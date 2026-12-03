@@ -13,8 +13,19 @@ The experiment definition (questions, hypotheses H2a-H2d, stage plan) is in [doc
 |---|---|---|
 | 0 weights into a Modal Volume | CPU | done |
 | 1 plumbing, Qwen3-0.6B | L4 (sm_89) | **done**, see `results/l4_smoke/` |
-| 2 harness validation against the published 1.9-2.1x | RTX PRO 6000 (sm_120) | **no measurements yet**: server start with FlashInfer autotune did not finish in 60 min, see [docs/FINDINGS.md](docs/FINDINGS.md) |
+| 2 harness validation against the published 1.9-2.1x | RTX PRO 6000 (sm_120) | **done** (`results/rtx6000/1203_112853/`): NVFP4 18/18, BF16 17/18 points; decode ratios 1.90-2.16x = the published range. `fp4_gemm` autotune skipped, see [docs/FINDINGS.md](docs/FINDINGS.md) |
 | 3 clean pass | B200 (sm_100) | not run yet |
+
+**RTX PRO 6000 result (Qwen3-32B, vLLM 0.34.0, one card, run `1203_112853`, full tables in [results/rtx6000/1203_112853/REPORT.md](results/rtx6000/1203_112853/REPORT.md)):**
+
+| shape | NVFP4/BF16 tok/s |
+|---|---|
+| ShareGPT C=1 / 8 / 32 / 64 / 128 / 256 | 1.93 / 1.90 / 2.07 / 2.10 / 1.95 / 2.01 |
+| prefill-only (ISL 4096, OSL 1) C=1 / 8 / 32 | 2.99 / 2.82 / 2.76 |
+| points where BF16 queues (its KV cache is 3.5x smaller) | 2.64-3.28 (memory effect on top of speed) |
+
+Caveats: one run per point (no confidence intervals); BF16 `B_isl8000` missing (budget cap); FlashInfer `fp4_gemm` autotune was skipped because on sm_120 it
+produced no winners (Finding 2b), so NVFP4 ran with FlashInfer's default tactics.
 
 **There are no B200 numbers in this repo yet.** The only numbers here are from an L4, which has no FP4 tensor cores: vLLM runs
 NVFP4 there as weight-only FP4 through the Marlin kernel, and the harness's FP4 gate correctly reports that. They prove the
@@ -31,7 +42,7 @@ raw per-run JSON and the run log next to it. The L4 stage cost about $0.25 for t
 
 ## Findings and spend
 
-[docs/FINDINGS.md](docs/FINDINGS.md) has the bugs found and fixed, the cold-autotune finding (FP4 GEMM autotune on RTX PRO 6000 + Qwen3-32B-NVFP4 did not finish in an hour, ~$3.8 spent on that card with no measurements) and the spend log (~$4.9 total so far).
+[docs/FINDINGS.md](docs/FINDINGS.md) has the bugs found and fixed, the cold-autotune finding (on RTX PRO 6000 the FP4 GEMM autotune yields no winners, so a cold start never finishes; ~$7.4 went into finding that out), the stage 2 result and the spend log (~$12.5 total so far).
 
 ## Run it
 
@@ -39,7 +50,8 @@ raw per-run JSON and the run log next to it. The L4 stage cost about $0.25 for t
 pip install modal && modal setup
 modal run nvfp4/stage0_download.py --which all                  # weights + ShareGPT into a Volume (CPU container)
 NVFP4_PROFILE=l4_smoke modal run --detach nvfp4/bench_main.py   # ~$0.25, verifies the whole path
-NVFP4_PROFILE=rtx6000  modal run --detach nvfp4/bench_main.py   # ~$2
+NVFP4_PROFILE=rtx6000  modal run --detach nvfp4/bench_main.py   # ~$2 per pass; 40 min cap, BF16 may need a second pass:
+NVFP4_RESUME_RUN=<run id> NVFP4_PROFILE=rtx6000 modal run --detach nvfp4/bench_main.py   # continues that run folder, fresh budget
 NVFP4_PROFILE=b200     modal run --detach nvfp4/bench_main.py   # ~$5
 python nvfp4/make_report.py results/<profile>/<run>/<profile>_summary.json > REPORT.md
 sh nvfp4/watch.sh rtx6000     # live view of a running job: container, sidecar log, vLLM server log tail (read-only, free)

@@ -8,6 +8,7 @@ Order inside one run (per task file): env snapshot -> [per precision: eager serv
 kernel categories] -> [per precision: clean server, warm-up, grid in shuffled order] -> ratios, KV capacity, detectors, Amdahl.
 Every run writes its own JSON at once; the sidecar log /results/debug_<profile>.log is pushed to the volume every 20 s.
 """
+import re
 import json
 import os
 import random
@@ -19,6 +20,7 @@ import modal
 from common import PRICE_PER_S, CACHE_VOL_NAME, CostGuard, RESULTS_VOL_NAME, VOL_NAME, build_image, model_dir
 
 PROFILE = os.environ.get("NVFP4_PROFILE", "l4_smoke")
+TUNE_MIN = int(os.environ.get("NVFP4_TUNE_MIN", "40"))
 
 
 def _n_for(c, lo, hi=1000, k=8):
@@ -52,12 +54,20 @@ def _grid(kind):
 PROFILES = {
     "l4_smoke": dict(gpu="L4", price="L4", cap=(8, 9), models={"bf16": "dbg_bf16", "nvfp4": "dbg_nvfp4"}, max_s=20 * 60,
                      cpu=None, ready_timeout=600, gate_required=False, warm=16, grid=_grid("smoke"), precision_order=["nvfp4", "bf16"], bench_timeout=240),
-    "rtx6000": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=80 * 60,
-                    cpu=8, ready_timeout=3600, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+    "rtx6000": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=40 * 60,
+                    cpu=8, ready_timeout=900, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+    # Pass 1 (and 2, 3...): ONLY build the FlashInfer fp4_gemm autotune cache. NVFP4 server start, wait until ready (= autotune finished),
+    # commit the cache volume, stop. FlashInfer's managed store publishes every tuned op as its own file, the cache volume is committed
+    # every 30 s, so a timeout loses nothing: the next pass resumes from the ops already tuned. Hard cap 45 min = ~$2.3.
+    "rtx6000_tune": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=(TUNE_MIN + 5) * 60,
+                         cpu=8, ready_timeout=TUNE_MIN * 60, gate_required=False, warm=50, grid=_grid("full"), precision_order=["nvfp4"], bench_timeout=900, tune_only=True),
     "b200": dict(gpu="B200", price="B200", cap=(10, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=55 * 60,
                  cpu=8, ready_timeout=1500, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
 }
 CFG = PROFILES[PROFILE]
+# the measurement run: fp4_gemm autotune skipped (on sm_120 it produced no winners in 6 full passes, ~2 min each, so it only burned GPU time),
+# and the cache-persistence hook is switched off so it cannot influence the numbers
+BENCH_ENV = {"VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS": "fp4_gemm", "FI_PERSIST_DIR": ""} if PROFILE == "rtx6000" else {}
 
 app = modal.App(f"nvfp4-bench-{PROFILE}")
 wvol = modal.Volume.from_name(VOL_NAME, version=2)
@@ -108,6 +118,8 @@ def _run(profile: str, run_id: str) -> dict:
     marker, first, restarts = f"{H.RESULTS}/_started.json", time.time(), 0
     if os.path.exists(marker):
         m = json.load(open(marker)); first, restarts = m["first_start"], m["restarts"] + 1
+        if os.environ.get("NVFP4_RESUME_RUN"):                 # deliberate second pass over a finished/stopped run: fresh time budget
+            first = time.time()
         log.warning("RESTART #%d of run %s (preempted?): reusing finished points from %s", restarts, run_id, H.RESULTS)
     json.dump({"first_start": first, "restarts": restarts}, open(marker, "w"))
     try:
@@ -126,7 +138,8 @@ def _run(profile: str, run_id: str) -> dict:
         rep["discrepancies"].append("slice B top point uses ISL=8000, not 8192: --max-model-len is 8192 and OSL=128 must fit")
     rep["discrepancies"].append("number of prompts grows with concurrency (8*C, min 40, max 1000) instead of 1000 everywhere: 1000 prompts at C=1 is hours")
     rep["discrepancies"].append("one server per precision: the kernel profile (gate, categories, Amdahl) is taken with CUDA graphs ON, batch 1, instead of a separate --enforce-eager server (saves 2 server starts)")
-    rep["autotune"] = "FlashInfer fp4_gemm autotune ON (vLLM default), cache persisted in volume nvfp4-b200-cache"
+    rep["autotune"] = ("FlashInfer fp4_gemm autotune SKIPPED (VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=fp4_gemm): on RTX PRO 6000 it yielded no tuned winners "
+                       "in 6 full passes (cache=0, winners=0), so NVFP4 uses FlashInfer default tactics; reason not verified")
     rep["discrepancies"].append("FP8 skipped in the first round (as the task file says)")
     order = CFG["precision_order"]
     sg = f"--dataset-name sharegpt --dataset-path {SHAREGPT}"
@@ -153,9 +166,18 @@ def _run(profile: str, run_id: str) -> dict:
             stop_commit = threading.Event()
 
             def _commit_cache():                                # autotune/compile caches reach the volume every 30 s, not only at the end
+                seen = 0
                 while not stop_commit.wait(30):
                     try:
                         cvol.commit()
+                    except Exception:
+                        pass
+                    try:                                        # visible proof that the autotune store is being filled
+                        n = int(H.sh("stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0").strip() or 0)
+                        txt = open(srv.logpath, errors="replace").read()
+                        warn = [l.strip()[:240] for l in txt.splitlines() if re.search(r"fi_persist|persist|managed autotune|Failed to|autotune cache", l, re.I)]
+                        log.info("AUTOTUNE-STORE partial_file_bytes=%d | new server-log lines: %s", n, warn[max(seen, len(warn) - 3):])
+                        seen = len(warn)
                     except Exception:
                         pass
             threading.Thread(target=_commit_cache, daemon=True).start()
@@ -166,6 +188,10 @@ def _run(profile: str, run_id: str) -> dict:
                     cvol.commit()                                   # push the freshly built compile caches now, a preemption must not lose them
                 except Exception:
                     log.exception("cache commit failed")
+                if CFG.get("tune_only"):
+                    rep["tune_only"] = {"ready_s": ready, "note": "autotune cache complete: server became ready"}
+                    log.info("TUNE DONE: server ready after %.0fs, autotune cache committed; stopping (tune_only)", ready)
+                    return rep
                 facts = srv.startup_facts()
                 rep["kv"][prec] = facts
                 rep["eager"][prec] = {"ready_s": ready, "startup": facts,
@@ -246,7 +272,7 @@ def _run(profile: str, run_id: str) -> dict:
     return rep
 
 
-@app.function(image=build_image({"NVFP4_PROFILE": PROFILE}), gpu=CFG["gpu"], volumes={"/weights": wvol, "/results": rvol, "/cache": cvol}, timeout=int(CFG["max_s"] * 1.1),
+@app.function(image=build_image({"NVFP4_PROFILE": PROFILE, "NVFP4_TUNE_MIN": os.environ.get("NVFP4_TUNE_MIN", "40"), "NVFP4_RESUME_RUN": os.environ.get("NVFP4_RESUME_RUN", ""), **BENCH_ENV}), gpu=CFG["gpu"], volumes={"/weights": wvol, "/results": rvol, "/cache": cvol}, timeout=int(CFG["max_s"] * 1.1),
               scaledown_window=2, max_containers=1, retries=0, cpu=CFG["cpu"])
 def run(profile: str, run_id: str) -> dict:
     return _run(profile, run_id)
@@ -256,7 +282,7 @@ def run(profile: str, run_id: str) -> dict:
 def main():
     """spawn(), not remote(): the run lives entirely on Modal's side. A remote() call is cancelled when this client loses its connection
     (that cut the first L4 smoke run short). Poll the volume instead: debug_<profile>.log and <profile>_summary.json."""
-    run_id = time.strftime('%m%d_%H%M%S')
+    run_id = os.environ.get('NVFP4_RESUME_RUN') or time.strftime('%m%d_%H%M%S')   # NVFP4_RESUME_RUN=<run id>: continue that run's folder
     fc = run.spawn(PROFILE, run_id)
     print(f"spawned {PROFILE} run {run_id}: call id {fc.object_id}")
     print(f"watch:  modal volume get {RESULTS_VOL_NAME} debug_{PROFILE}.log . --force ; summary: {PROFILE}_{run_id}/{PROFILE}_summary.json")

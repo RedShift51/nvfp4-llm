@@ -1,4 +1,4 @@
-# Findings and spend log (2026-11-30)
+# Findings and spend log (2026-11-30, updated 2026-12-03)
 
 Everything below is from the run logs in `results/`; where something is an estimate or a guess it says so.
 
@@ -6,7 +6,9 @@ Everything below is from the run logs in `results/`; where something is an estim
 
 - Stage 0 (weights into a Modal Volume, CPU): done.
 - Stage 1 (L4, Qwen3-0.6B plumbing): done, the full harness path works (`results/l4_smoke/1130_134557/`).
-- Stage 2 (RTX PRO 6000, Qwen3-32B): **no measurements yet.** Two attempts ended with the NVFP4 server not becoming ready (see below).
+- Stage 2 (RTX PRO 6000, Qwen3-32B): **measured on 2026-12-03, run `1203_112853`** (`results/rtx6000/1203_112853/`, full tables in its `REPORT.md`):
+  NVFP4 18/18 points, BF16 17/18 (the longest-context point `B_isl8000` was cut off by the budget cap of the second pass), so **17 NVFP4/BF16 ratios**.
+  The FP4 gate passed (FP4 GEMM = 89% of GPU time in the NVFP4 profile, no Marlin fallback). See Finding 3.
 - Stage 3 (B200): not run. Not required for the main result: a 32B NVFP4 model (~21 GB) fits one RTX PRO 6000 (96 GB), which is the cheaper and more common serving card for it.
 
 ## Finding 1: cold FlashInfer fp4_gemm autotune does not finish in an hour on RTX PRO 6000
@@ -16,10 +18,19 @@ vLLM 0.34.0 + FlashInfer 0.7.3, Qwen3-32B-NVFP4, one RTX PRO 6000 Blackwell Serv
 - During server startup vLLM tunes the FP4 GEMM (`[AutoTuner]: Tuning fp4_gemm`). One pass = 21 profiles x ~6.4 s = ~2 min 10 s.
 - Run `1130_141323` (autotune on, 15 min wait limit): server not ready after 15 min. Cost $0.778.
 - Run `1130_144016` (autotune on, 60 min wait limit): ~27 passes in 3572 s, still tuning, stopped by the harness with `TimeoutError: server not ready`. Cost $3.053. No measurements. Logs: `results/rtx6000/1130_144016_autotune_timeout/run.log`.
-- The tuning result is written to disk only when tuning completes (`/cache/flashinfer_autotune` stayed empty for the whole hour, checked inside the container), so a stop loses all of it.
-- The number of unique FP4 GEMM shapes in this model is about 4 (qkv, o_proj, gate_up, down), so ~27 passes is far more than expected. Hypothesis (**not verified**): results are not reused across the 64 layers. Not investigated further because of cost.
+- Nothing reached disk (`/cache/flashinfer_autotune` stayed empty for the whole hour, checked inside the container). **Corrected on 12-03:** the reason is not "written only at the end"; see Finding 2b: on this GPU the autotuner produces no winners at all.
+- The number of unique FP4 GEMM shapes in this model is about 4 (qkv, o_proj, gate_up, down), so ~27 passes is far more than expected. Explanation found on 12-03 (Finding 2b): nothing is cached, so every call tunes again.
 - Relevant vLLM knobs found in `vllm/envs.py`: `VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR`, `VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS` (e.g. `fp4_gemm`).
 - Consequence for the measurement: running with autotune skipped gives a **lower bound** for NVFP4 (default tactic instead of a tuned one); BF16 has no such step.
+
+## Finding 2b: on RTX PRO 6000 (sm_120) the FlashInfer fp4_gemm autotune yields no winners (measured 2026-12-03)
+
+- vLLM 0.34 + FlashInfer 0.7.3 use FlashInfer's managed (v2) autotune store here. In the 40 minute run and in the later test runs the store directory never appeared on disk, not even after a complete pass of 21 profiles.
+- To see why, a hook (`nvfp4/fi_persist_hook.py`, loaded through a `.pth` file in the image) forced vLLM onto the legacy (v1) cache path and logged the autotuner's state every 20 s. Result during and after full passes: `dirty=False seq=0 cache=0 winners=0`. The autotuner holds its lock for the whole pass (`lock_free=False`) and **stores nothing** when the pass ends.
+- So there is nothing to persist: every `fp4_gemm` call re-tunes from scratch, which is why one server start needs ~27 passes of ~2 min. Hypothesis (**not verified**, debug logs were not enabled): every candidate tactic fails while being profiled on sm_120 and is skipped, and FlashInfer then falls back to its default tactic.
+- Consequence: `VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=fp4_gemm` probably costs no performance (the default tactic is what runs anyway), but this is an inference, not a measurement. Stage 2 below was run with the skip; the autotuned number was never obtained.
+- The hook is still installed by `common.build_image` but switched off for the measurement run (`FI_PERSIST_DIR` empty), so it cannot influence the numbers. It would only be useful on a GPU where the autotuner does produce winners (not checked on B200).
+- Cost of this investigation: about $3.5 (see the spend table).
 
 ## Finding 2: bugs that would have silently corrupted or wasted the B200 run (all found on L4, all fixed)
 
@@ -30,6 +41,18 @@ vLLM 0.34.0 + FlashInfer 0.7.3, Qwen3-32B-NVFP4, one RTX PRO 6000 Blackwell Serv
 5. vLLM 0.34 enables the torch profiler with `--profiler-config`, not `VLLM_TORCH_PROFILER_DIR`; `--disable-log-requests` no longer exists.
 6. A `.remote()` call was cancelled when the client lost its connection, and a preempted container is restarted from scratch by Modal. Fixed: `spawn()` + resumable run folders (`results/<profile>_<run_id>/`) + cumulative budget across restarts.
 7. Containers have little CPU by default and the busiest core hit 100% in most L4 runs (H2d check). Real profiles now request 8 cores.
+
+## Finding 3: stage 2 result, RTX PRO 6000, Qwen3-32B NVFP4 vs BF16 (run `1203_112853`)
+
+Setup: vLLM 0.34.0, FlashInfer 0.7.3, one RTX PRO 6000 Blackwell Server Edition, CUDA graphs on, `fp4_gemm` autotune skipped (Finding 2b), NVFP4 and BF16 each served by its own server, grid order shuffled. NVFP4 was measured in the first pass, BF16 in two passes (second pass resumed the same run folder with `NVFP4_RESUME_RUN=1203_112853`; hence `restarts: 1` and `truncated: true` in the summary).
+
+- **Decode-bound shapes without queueing (ShareGPT C=1..256, A_c1/c8/c32, B_isl512): NVFP4/BF16 = 1.90-2.16x**, which is the published 1.9-2.1x range. ShareGPT: C=1 1.93, C=8 1.90, C=32 2.07, C=64 2.10, C=128 1.95, C=256 2.01.
+- **Prefill-only (C slice, ISL 4096, OSL 1): 2.76-2.99x** (TTFT 797 vs 267 ms at C=1). Prefill is compute-bound, where FP4 tensor cores help most.
+- **Points with BF16 queueing: 2.64-3.28x** (A_c64 3.22, A_c128 3.11, B_isl2048 3.28, B_isl4096 2.64). This is not a pure kernel speed-up: BF16 has a 3.5x smaller KV cache (67,584 vs 236,544 tokens; max concurrency 8.25x vs 28.9x at 8192), so 32 x 2200 tokens or 64-128 x 1300 tokens do not fit and requests wait (BF16 `waiting_max` 23-103). They show the memory benefit on top of the speed. Report them separately from the clean ratios.
+- BF16 `B_isl8000` is **missing** (killed by the budget cap, `bench hung > 81.9s`). NVFP4 for it: 131.6 tok/s, TTFT 9.1 s.
+- The first BF16 point (A_c8) has TTFT 1137 ms vs 115 ms for NVFP4; probably a first-point-after-warm-up effect, not investigated.
+- NVFP4 is a **lower bound only if** the autotune would have found something; see Finding 2b (probably it would not).
+- Each point is one run with 64-1000 prompts, no repeats, so no confidence intervals. The harness's own checks: no two identical numbers across precisions (`same_number_flags` empty), `kv_equal=False` as expected.
 
 ## Spend (Modal, winterge77 workspace)
 
@@ -42,9 +65,14 @@ vLLM 0.34.0 + FlashInfer 0.7.3, Qwen3-32B-NVFP4, one RTX PRO 6000 Blackwell Serv
 | final L4 smoke, complete | L4 | $0.245 |
 | RTX PRO 6000, autotune on, 15 min limit | RTX PRO 6000 | $0.778 |
 | RTX PRO 6000, autotune on, 60 min limit | RTX PRO 6000 | $3.053 |
-| **total, measured or estimated** | | **~$4.9** |
+| 12-03 autotune tests, all stopped early, no result (7 runs: $0.311, $2.041 (ran to its 40 min cap), $0.129, $0.194, $0.277, $0.324, $0.266) | RTX PRO 6000 | $3.54 |
+| 12-03 stage 2, pass 1 (NVFP4 all, BF16 two points), autotune skipped | RTX PRO 6000 | $2.021 |
+| 12-03 stage 2, pass 2 (BF16 rest, resumed) | RTX PRO 6000 | $2.020 |
+| **total, measured or estimated** | | **~$12.5** |
 | one hung L4 run early on, billing not visible to me | L4 | up to $0.64 (upper bound) |
 
-## Next step (not run)
+## Next steps (not run)
 
-Run stage 2 with `VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=fp4_gemm`: server starts in a few minutes, estimated $1.5-2 with a 40 minute cap. Check the ShareGPT ratio against the published RTX PRO 6000 result (NVFP4/BF16 = 1.9-2.1x at concurrency 8-64). Label every NVFP4 number as a lower bound. After that, decide about B200 (a cold autotune there would cost more, and its cache would not carry over from the RTX).
+1. The one missing BF16 point (`B_isl8000`): a resumed pass (`NVFP4_RESUME_RUN=1203_112853`), about $0.5 (server start ~3 min + the point). Not run, to keep spending down.
+2. Check Finding 2b's hypothesis (why every fp4_gemm tactic fails): one short run with FlashInfer debug logging, about $0.4. Only matters if someone wants a tuned NVFP4 number.
+3. B200: not run. A cold autotune there could behave differently (sm_100); a first run should use the `rtx6000_tune`-style probe (`NVFP4_PROFILE=rtx6000_tune`, with `NVFP4_TUNE_MIN`) to see whether winners appear before spending on the full grid.
