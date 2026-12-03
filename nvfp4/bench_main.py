@@ -51,11 +51,25 @@ def _grid(kind):
     return g
 
 
+def _rep_grid():
+    """Completion run: the one missing point (B_isl8000, measured for both precisions in this run) + two more repeats of three anchor points
+    (the first measurement of each is in run 1203_112853, so the three together give a spread). Same parameters as in _grid("full")."""
+    g = [dict(name="B_isl8000", ds="random", isl=8000, osl=128, c=32, n=64)]
+    for k in (2, 3):
+        if k == 2:                                                  # A_c1 is slow (BF16 ~6.5 min per run): one repeat only, to stay inside the budget
+            g.append(dict(name=f"A_c1_r{k}", ds="random", isl=1024, osl=256, c=1, n=32))
+        g.append(dict(name=f"sharegpt_c32_r{k}", ds="sharegpt", c=32, n=_n_for(32, 40)))
+        g.append(dict(name=f"C_c1_r{k}", ds="random", isl=4096, osl=1, c=1, n=24))
+    return g
+
+
 PROFILES = {
     "l4_smoke": dict(gpu="L4", price="L4", cap=(8, 9), models={"bf16": "dbg_bf16", "nvfp4": "dbg_nvfp4"}, max_s=20 * 60,
                      cpu=None, ready_timeout=600, gate_required=False, warm=16, grid=_grid("smoke"), precision_order=["nvfp4", "bf16"], bench_timeout=240),
     "rtx6000": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=40 * 60,
                     cpu=8, ready_timeout=900, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+    "rtx6000_rep": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=38 * 60,
+                        cpu=8, ready_timeout=900, gate_required=True, warm=50, grid=_rep_grid(), precision_order=["nvfp4", "bf16"], bench_timeout=900),
     # Pass 1 (and 2, 3...): ONLY build the FlashInfer fp4_gemm autotune cache. NVFP4 server start, wait until ready (= autotune finished),
     # commit the cache volume, stop. FlashInfer's managed store publishes every tuned op as its own file, the cache volume is committed
     # every 30 s, so a timeout loses nothing: the next pass resumes from the ops already tuned. Hard cap 45 min = ~$2.3.
@@ -67,7 +81,7 @@ PROFILES = {
 CFG = PROFILES[PROFILE]
 # the measurement run: fp4_gemm autotune skipped (on sm_120 it produced no winners in 6 full passes, ~2 min each, so it only burned GPU time),
 # and the cache-persistence hook is switched off so it cannot influence the numbers
-BENCH_ENV = {"VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS": "fp4_gemm", "FI_PERSIST_DIR": ""} if PROFILE == "rtx6000" else {}
+BENCH_ENV = {"VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS": "fp4_gemm", "FI_PERSIST_DIR": ""} if PROFILE in ("rtx6000", "rtx6000_rep") else {}
 
 app = modal.App(f"nvfp4-bench-{PROFILE}")
 wvol = modal.Volume.from_name(VOL_NAME, version=2)
@@ -180,6 +194,9 @@ def _run(profile: str, run_id: str) -> dict:
                         txt = open(srv.logpath, errors="replace").read()
                         warn = [l.strip()[:240] for l in txt.splitlines() if re.search(r"fi_persist|persist|managed autotune|Failed to|autotune cache", l, re.I)]
                         log.info("AUTOTUNE-STORE partial_file_bytes=%d | new server-log lines: %s", n, warn[max(seen, len(warn) - 3):])
+                        fails = [l.split("failure while profiling:")[-1].strip()[:300] for l in txt.splitlines() if "failure while profiling" in l]
+                        if fails:
+                            log.info("TACTIC-FAILURES n=%d distinct=%d first=%s", len(fails), len({x[:120] for x in fails}), fails[:2])
                         seen = len(warn)
                     except Exception:
                         pass
@@ -237,6 +254,12 @@ def _run(profile: str, run_id: str) -> dict:
                              row["tpot_mean"] or -1, row["util_mean"] or -1, row["gpu_extra"])
             finally:
                 stop_commit.set()
+                if os.environ.get("FI_DEBUG"):                      # keep the whole server log (autotuner debug lines) for later reading
+                    try:
+                        import shutil
+                        shutil.copy(srv.logpath, f"{H.RESULTS}/server_{prec}.log")
+                    except Exception:
+                        log.exception("server log copy failed")
                 srv.stop()
     except Exception:
         rep["error"] = traceback.format_exc()
@@ -275,7 +298,7 @@ def _run(profile: str, run_id: str) -> dict:
     return rep
 
 
-@app.function(image=build_image({"NVFP4_PROFILE": PROFILE, "NVFP4_TUNE_MIN": os.environ.get("NVFP4_TUNE_MIN", "40"), "NVFP4_RESUME_RUN": os.environ.get("NVFP4_RESUME_RUN", ""), **BENCH_ENV}), gpu=CFG["gpu"], volumes={"/weights": wvol, "/results": rvol, "/cache": cvol}, timeout=int(CFG["max_s"] * 1.1),
+@app.function(image=build_image({"NVFP4_PROFILE": PROFILE, "NVFP4_TUNE_MIN": os.environ.get("NVFP4_TUNE_MIN", "40"), "NVFP4_RESUME_RUN": os.environ.get("NVFP4_RESUME_RUN", ""), "FI_DEBUG": os.environ.get("FI_DEBUG", ""), **BENCH_ENV}), gpu=CFG["gpu"], volumes={"/weights": wvol, "/results": rvol, "/cache": cvol}, timeout=int(CFG["max_s"] * 1.1),
               scaledown_window=2, max_containers=1, retries=0, cpu=CFG["cpu"])
 def run(profile: str, run_id: str) -> dict:
     return _run(profile, run_id)

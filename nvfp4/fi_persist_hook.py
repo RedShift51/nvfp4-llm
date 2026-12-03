@@ -20,7 +20,7 @@ def _log(msg):
 
 def _worker():
     partial = os.path.join(_D, "partial_configs.json")
-    patched = loaded = False
+    patched = loaded = dbg = False
     tuner = None
     last_save = 0.0
     last_hb = 0.0
@@ -34,6 +34,14 @@ def _worker():
                     mod.has_flashinfer_autotune_v2 = lambda: False     # use_flashinfer_autotune_v2() imports it at call time
                     patched = True
                     _log("forced legacy (v1) autotune cache path")
+            if os.environ.get("FI_DEBUG") and not dbg and "flashinfer.jit.core" in m:
+                import logging
+                lg = logging.getLogger("flashinfer.jit")
+                lg.setLevel(logging.DEBUG)
+                for h in lg.handlers:
+                    h.setLevel(logging.DEBUG)
+                dbg = True
+                _log("FlashInfer logger set to DEBUG (tactic failures will be visible)")
             if tuner is None:
                 at = m.get("flashinfer.autotuner")
                 if at is not None and hasattr(at, "AutoTuner") and hasattr(at.AutoTuner, "get"):

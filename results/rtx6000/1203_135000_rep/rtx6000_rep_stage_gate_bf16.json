@@ -1,0 +1,605 @@
+{
+ "profile": "rtx6000_rep",
+ "cfg": {
+  "gpu": "RTX-PRO-6000",
+  "price": "RTX_PRO_6000",
+  "cap": [
+   12,
+   0
+  ],
+  "models": {
+   "bf16": "bf16",
+   "nvfp4": "nvfp4"
+  },
+  "max_s": 2280,
+  "cpu": 8,
+  "ready_timeout": 900,
+  "gate_required": true,
+  "warm": 50,
+  "precision_order": [
+   "nvfp4",
+   "bf16"
+  ],
+  "bench_timeout": 900
+ },
+ "discrepancies": [
+  "slice B top point uses ISL=8000, not 8192: --max-model-len is 8192 and OSL=128 must fit",
+  "number of prompts grows with concurrency (8*C, min 40, max 1000) instead of 1000 everywhere: 1000 prompts at C=1 is hours",
+  "one server per precision: the kernel profile (gate, categories, Amdahl) is taken with CUDA graphs ON, batch 1, instead of a separate --enforce-eager server (saves 2 server starts)",
+  "FP8 skipped in the first round (as the task file says)"
+ ],
+ "gate": {
+  "fp4_path_confirmed": true,
+  "required": true
+ },
+ "kv": {
+  "nvfp4": {
+   "quant_lines": [
+    "(APIServer pid=50) INFO 12-03 13:50:36 [startup.py:38]   \u2588\u2584\u2588\u2580 \u2588     \u2588     \u2588     \u2588  model   /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f",
+    "(APIServer pid=50) INFO 12-03 13:50:36 [startup.py:96] non-default args: {'model_tag': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'model': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'max_model_len': 8192, 'served_model_name'",
+    "(EngineCore pid=77) INFO 12-03 13:50:51 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', speculative_config=None, tokenizer='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faf",
+    "(EngineCore pid=77) INFO 12-03 13:51:03 [__init__.py:1305] Using FlashInferCutlassNvFp4LinearKernel for NVFP4 GEMM",
+    "(EngineCore pid=77) INFO 12-03 13:51:27 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)",
+    "(APIServer pid=50) INFO 12-03 13:54:07 [wrapper.py:794] Torch profiler enabled. AsyncLLM CPU traces will be collected under /tmp/prof_nvfp4",
+    "(APIServer pid=50) INFO 12-03 13:54:07 [wrapper.py:248] Torch profiling enabled. Traces will be saved to: /tmp/prof_nvfp4"
+   ],
+   "backend_lines": [
+    "(APIServer pid=50) INFO 12-03 13:50:36 [startup.py:96] non-default args: {'model_tag': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'model': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'max_model_len': 8192, 'served_model_name'",
+    "(EngineCore pid=77) INFO 12-03 13:50:51 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', speculative_config=None, tokenizer='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faf",
+    "(EngineCore pid=77) INFO 12-03 13:50:51 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_f7bfa51deebc4132ab916998525a507d backend=nccl",
+    "(EngineCore pid=77) WARNING 12-03 13:50:51 [flashinfer.py:151] FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.3 (flashinfer-cubin not installed, flashinfer-jit-cache 0.7.3). FlashInfer then downloads and compiles kernels at startup, which can take several minutes,",
+    "(EngineCore pid=77) INFO 12-03 13:51:03 [__init__.py:1305] Using FlashInferCutlassNvFp4LinearKernel for NVFP4 GEMM",
+    "(EngineCore pid=77) INFO 12-03 13:51:08 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+    "(EngineCore pid=77) INFO 12-03 13:51:08 [flash_attn.py:1131] Using FlashAttention version 2",
+    "(EngineCore pid=77) INFO 12-03 13:51:20 [topk_topp_sampler.py:119] Using FlashInfer for top-p & top-k sampling.",
+    "(EngineCore pid=77) INFO 12-03 13:51:27 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)",
+    "(EngineCore pid=77) INFO 12-03 13:51:27 [kernel_warmup.py:591] Using FlashInfer managed autotune cache (root=/cache/flashinfer_autotune). Pass --disable-flashinfer-autotune to skip autotuning.",
+    "2026-12-03 13:51:27,969 - INFO - autotuner.py:1121 - flashinfer.jit: [Autotuner]: Autotuning process starts ...",
+    "2026-12-03 13:51:28,430 - INFO - autotune_cache.py:582 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/cache/flashinfer_autotune/v2/4ffafc8f3e610d2e', hits=0, misses=0)"
+   ],
+   "kv_tokens": 236544,
+   "kv_blocks": null,
+   "max_concurrency_at_len": 28.88
+  },
+  "bf16": {
+   "quant_lines": [
+    "(EngineCore pid=2292) INFO 12-03 14:03:37 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', speculative_config=None, tokenizer='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', skip_toke",
+    "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)"
+   ],
+   "backend_lines": [
+    "(APIServer pid=2265) INFO 12-03 14:03:25 [startup.py:96] non-default args: {'model_tag': '/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', 'model': '/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', 'max_model_len': 8192, 'served_model_name': ['m'], 'gpu_memo",
+    "(EngineCore pid=2292) INFO 12-03 14:03:37 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', speculative_config=None, tokenizer='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', skip_toke",
+    "(EngineCore pid=2292) INFO 12-03 14:03:39 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_6ac3f5513d2b4331a23727f9b7311e99 backend=nccl",
+    "(EngineCore pid=2292) WARNING 12-03 14:03:39 [flashinfer.py:151] FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.3 (flashinfer-cubin not installed, flashinfer-jit-cache 0.7.3). FlashInfer then downloads and compiles kernels at startup, which can take several minute",
+    "(EngineCore pid=2292) INFO 12-03 14:03:46 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+    "(EngineCore pid=2292) INFO 12-03 14:03:46 [flash_attn.py:1131] Using FlashAttention version 2",
+    "(EngineCore pid=2292) INFO 12-03 14:04:15 [topk_topp_sampler.py:119] Using FlashInfer for top-p & top-k sampling.",
+    "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)",
+    "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:591] Using FlashInfer managed autotune cache (root=/cache/flashinfer_autotune). Pass --disable-flashinfer-autotune to skip autotuning.",
+    "2026-12-03 14:04:29,483 - INFO - autotuner.py:1121 - flashinfer.jit: [Autotuner]: Autotuning process starts ...",
+    "2026-12-03 14:04:29,670 - INFO - autotune_cache.py:582 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/cache/flashinfer_autotune/v2/4ffafc8f3e610d2e', hits=0, misses=0)",
+    "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:476] Running FlashInfer autotune with 8192 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 8192)."
+   ],
+   "kv_tokens": 67584,
+   "kv_blocks": null,
+   "max_concurrency_at_len": 8.25
+  }
+ },
+ "rows": [
+  {
+   "tag": "rtx6000_rep_nvfp4_A_c1_r2",
+   "model": "nvfp4",
+   "shape": "{\"C\": 1, \"ds\": \"random\", \"isl\": 1024, \"osl\": 256, \"point\": \"A_c1_r2\"}",
+   "out_tok_s": 41.3383699818023,
+   "req_s": 0.16147800774141524,
+   "ttft_mean": 91.67122521874482,
+   "ttft_p50": 91.68831400000954,
+   "ttft_p99": 94.82991538997169,
+   "tpot_mean": 23.924377647549015,
+   "completed": 32,
+   "failed": 0,
+   "max_conc_reported": 2,
+   "util_mean": 94.00980392156863,
+   "sm_clock_min": 2295.0,
+   "gpu_extra": {
+    "sm_clock_min": 2295.0,
+    "power_mean": 307.46406862745096,
+    "running_max": 1.0,
+    "waiting_max": 0.0,
+    "cpu_core_max_peak": 28.3
+   }
+  },
+  {
+   "tag": "rtx6000_rep_nvfp4_C_c1_r3",
+   "model": "nvfp4",
+   "shape": "{\"C\": 1, \"ds\": \"random\", \"isl\": 4096, \"osl\": 1, \"point\": \"C_c1_r3\"}",
+   "out_tok_s": 3.781716228811417,
+   "req_s": 3.781716228811417,
+   "ttft_mean": 264.1469844583213,
+   "ttft_p50": 264.7033740000211,
+   "ttft_p99": 269.63813064999727,
+   "tpot_mean": 0.0,
+   "completed": 24,
+   "failed": 0,
+   "max_conc_reported": 5,
+   "util_mean": 30.05263157894737,
+   "sm_clock_min": 2302.0,
+   "gpu_extra": {
+    "sm_clock_min": 2302.0,
+    "power_mean": 232.66947368421054,
+    "running_max": 0.0,
+    "waiting_max": 0.0,
+    "cpu_core_max_peak": 100.0
+   }
+  },
+  {
+   "tag": "rtx6000_rep_nvfp4_sharegpt_c32_r2",
+   "model": "nvfp4",
+   "shape": "{\"C\": 32, \"ds\": \"sharegpt\", \"isl\": null, \"osl\": null, \"point\": \"sharegpt_c32_r2\"}",
+   "out_tok_s": 1015.7228853065193,
+   "req_s": 4.6600308005245425,
+   "ttft_mean": 95.81301647656292,
+   "ttft_p50": 87.96289099996102,
+   "ttft_p99": 145.52508509997892,
+   "tpot_mean": 25.771515925068165,
+   "completed": 256,
+   "failed": 0,
+   "max_conc_reported": 43,
+   "util_mean": 78.26086956521739,
+   "sm_clock_min": 2295.0,
+   "gpu_extra": {
+    "sm_clock_min": 2295.0,
+    "power_mean": 297.898115942029,
+    "running_max": 32.0,
+    "waiting_max": 0.0,
+    "cpu_core_max_peak": 23.6
+   }
+  },
+  {
+   "tag": "rtx6000_rep_nvfp4_sharegpt_c32_r3",
+   "model": "nvfp4",
+   "shape": "{\"C\": 32, \"ds\": \"sharegpt\", \"isl\": null, \"osl\": null, \"point\": \"sharegpt_c32_r3\"}",
+   "out_tok_s": 1050.3853059291673,
+   "req_s": 4.821477798817788,
+   "ttft_mean": 85.42208377734406,
+   "ttft_p50": 79.38575449998098,
+   "ttft_p99": 143.43192464996832,
+   "tpot_mean": 24.763683067220594,
+   "completed": 256,
+   "failed": 0,
+   "max_conc_reported": 45,
+   "util_mean": 76.11940298507463,
+   "sm_clock_min": 2287.0,
+   "gpu_extra": {
+    "sm_clock_min": 2287.0,
+    "power_mean": 285.6997014925373,
+    "running_max": 32.0,
+    "waiting_max": 0.0,
+    "cpu_core_max_peak": 100.0
+   }
+  },
+  {
+   "tag": "rtx6000_rep_nvfp4_C_c1_r2",
+   "model": "nvfp4",
+   "shape": "{\"C\": 1, \"ds\": \"random\", \"isl\": 4096, \"osl\": 1, \"point\": \"C_c1_r2\"}",
+   "out_tok_s": 3.083332023270513,
+   "req_s": 3.083332023270513,
+   "ttft_mean": 324.0276962916842,
+   "ttft_p50": 323.90169249998735,
+   "ttft_p99": 330.4181431500251,
+   "tpot_mean": 0.0,
+   "completed": 24,
+   "failed": 0,
+   "max_conc_reported": 4,
+   "util_mean": 38.095238095238095,
+   "sm_clock_min": 2302.0,
+   "gpu_extra": {
+    "sm_clock_min": 2302.0,
+    "power_mean": 266.68857142857144,
+    "running_max": 0.0,
+    "waiting_max": 0.0,
+    "cpu_core_max_peak": 100.0
+   }
+  },
+  {
+   "tag": "rtx6000_rep_nvfp4_B_isl8000",
+   "model": "nvfp4",
+   "shape": "{\"C\": 32, \"ds\": \"random\", \"isl\": 8000, \"osl\": 128, \"point\": \"B_isl8000\"}",
+   "out_tok_s": 138.4747953515847,
+   "req_s": 1.0818343386842555,
+   "ttft_mean": 8971.648571593745,
+   "ttft_p50": 8307.680120499981,
+   "ttft_p99": 23015.839330460014,
+   "tpot_mean": 148.95099609288872,
+   "completed": 64,
+   "failed": 0,
+   "max_conc_reported": 36,
+   "util_mean": 79.16666666666667,
+   "sm_clock_min": 2265.0,
+   "gpu_extra": {
+    "sm_clock_min": 2265.0,
+    "power_mean": 440.0731944444444,
+    "running_max": 29.0,
+    "waiting_max": 24.0,
+    "cpu_core_max_peak": 100.0
+   }
+  }
+ ],
+ "eager": {
+  "nvfp4": {
+   "ready_s": 224.1317036151886,
+   "startup": {
+    "quant_lines": [
+     "(APIServer pid=50) INFO 12-03 13:50:36 [startup.py:38]   \u2588\u2584\u2588\u2580 \u2588     \u2588     \u2588     \u2588  model   /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f",
+     "(APIServer pid=50) INFO 12-03 13:50:36 [startup.py:96] non-default args: {'model_tag': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'model': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'max_model_len': 8192, 'served_model_name'",
+     "(EngineCore pid=77) INFO 12-03 13:50:51 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', speculative_config=None, tokenizer='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faf",
+     "(EngineCore pid=77) INFO 12-03 13:51:03 [__init__.py:1305] Using FlashInferCutlassNvFp4LinearKernel for NVFP4 GEMM",
+     "(EngineCore pid=77) INFO 12-03 13:51:27 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)",
+     "(APIServer pid=50) INFO 12-03 13:54:07 [wrapper.py:794] Torch profiler enabled. AsyncLLM CPU traces will be collected under /tmp/prof_nvfp4",
+     "(APIServer pid=50) INFO 12-03 13:54:07 [wrapper.py:248] Torch profiling enabled. Traces will be saved to: /tmp/prof_nvfp4"
+    ],
+    "backend_lines": [
+     "(APIServer pid=50) INFO 12-03 13:50:36 [startup.py:96] non-default args: {'model_tag': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'model': '/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', 'max_model_len': 8192, 'served_model_name'",
+     "(EngineCore pid=77) INFO 12-03 13:50:51 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f', speculative_config=None, tokenizer='/weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faf",
+     "(EngineCore pid=77) INFO 12-03 13:50:51 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_f7bfa51deebc4132ab916998525a507d backend=nccl",
+     "(EngineCore pid=77) WARNING 12-03 13:50:51 [flashinfer.py:151] FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.3 (flashinfer-cubin not installed, flashinfer-jit-cache 0.7.3). FlashInfer then downloads and compiles kernels at startup, which can take several minutes,",
+     "(EngineCore pid=77) INFO 12-03 13:51:03 [__init__.py:1305] Using FlashInferCutlassNvFp4LinearKernel for NVFP4 GEMM",
+     "(EngineCore pid=77) INFO 12-03 13:51:08 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+     "(EngineCore pid=77) INFO 12-03 13:51:08 [flash_attn.py:1131] Using FlashAttention version 2",
+     "(EngineCore pid=77) INFO 12-03 13:51:20 [topk_topp_sampler.py:119] Using FlashInfer for top-p & top-k sampling.",
+     "(EngineCore pid=77) INFO 12-03 13:51:27 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)",
+     "(EngineCore pid=77) INFO 12-03 13:51:27 [kernel_warmup.py:591] Using FlashInfer managed autotune cache (root=/cache/flashinfer_autotune). Pass --disable-flashinfer-autotune to skip autotuning.",
+     "2026-12-03 13:51:27,969 - INFO - autotuner.py:1121 - flashinfer.jit: [Autotuner]: Autotuning process starts ...",
+     "2026-12-03 13:51:28,430 - INFO - autotune_cache.py:582 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/cache/flashinfer_autotune/v2/4ffafc8f3e610d2e', hits=0, misses=0)"
+    ],
+    "kv_tokens": 236544,
+    "kv_blocks": null,
+    "max_concurrency_at_len": 28.88
+   },
+   "precision_check": {
+    "precision": "nvfp4",
+    "marlin_fallback": false,
+    "fp4_kernel_lines": [
+     "FlashInferCutlassNvFp4LinearKernel"
+    ]
+   },
+   "profile": {
+    "trace": "/tmp/prof_nvfp4/rank0.1796306051668220867.pt.trace.json.gz",
+    "total_kernel_us": 1176063.965000005,
+    "top": [
+     {
+      "name": "_ZN7cutlass13device_kernelINS_4gemm6kernel13GemmUniversalIN4cute5tupleIJiiiiEEENS1_10collective13CollectiveMmaINS1_42MainloopSm120TmaWarpSpecializedBlockScaledI",
+      "share": 0.8537734892676527,
+      "us": 1004092.2350000049
+     },
+     {
+      "name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, c",
+      "share": 0.04362826132505455,
+      "us": 51309.62600000002
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cu",
+      "share": 0.02260517352047189,
+      "us": 26585.12999999929
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::b",
+      "share": 0.015284107442234192,
+      "us": 17975.08800000003
+     },
+     {
+      "name": "void vllm::cvt_fp16_to_fp4<__nv_bfloat16, false, false>(int, int, int, int, __nv_bfloat16 const*, float const*, unsigned int*, unsigned int*)",
+      "share": 0.012952024254905218,
+      "us": 15232.409000000065
+     },
+     {
+      "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*,",
+      "share": 0.011443926861580188,
+      "us": 13458.790000000059
+     },
+     {
+      "name": "triton_red_fused_fused_add_rms_norm_scaled_fp4_quant_0",
+      "share": 0.01015803932059093,
+      "us": 11946.504000000125
+     },
+     {
+      "name": "void vllm::silu_mul_cvt_fp16_to_fp4<__nv_bfloat16, false>(int, int, int, int, int, __nv_bfloat16 const*, float const*, unsigned int*, unsigned int*)",
+      "share": 0.008490973533059418,
+      "us": 9985.92799999996
+     },
+     {
+      "name": "triton_red_fused_fused_add_rms_norm_scaled_fp4_quant_1",
+      "share": 0.006620592273652444,
+      "us": 7786.240000000092
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      "share": 0.0045832983242541404,
+      "us": 5390.252000000203
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      "share": 0.0045806343535065375,
+      "us": 5387.119000000133
+     },
+     {
+      "name": "memcpy32_post",
+      "share": 0.0022412522434526205,
+      "us": 2635.8560000000452
+     },
+     {
+      "name": "_gumbel_sample_kernel",
+      "share": 0.00119786256693954,
+      "us": 1408.7629999999995
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::b",
+      "share": 0.00038115188743156333,
+      "us": 448.2589999999999
+     },
+     {
+      "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at::TensorIteratorBase&",
+      "share": 0.0003486859662433396,
+      "us": 410.0769999999999
+     },
+     {
+      "name": "triton_red_fused__to_copy_embedding_rms_norm_scaled_fp4_quant_0",
+      "share": 0.00024417549431505516,
+      "us": 287.16599999999994
+     },
+     {
+      "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&",
+      "share": 0.00014138686750766934,
+      "us": 166.27999999999997
+     },
+     {
+      "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",
+      "share": 0.00013893036846852067,
+      "us": 163.39100000000008
+     },
+     {
+      "name": "_gather_block_tables_kernel",
+      "share": 0.00013370871370929163,
+      "us": 157.25000000000003
+     },
+     {
+      "name": "_post_update_kernel",
+      "share": 0.00013264414576293846,
+      "us": 155.99800000000002
+     },
+     {
+      "name": "_combine_sampled_and_draft_tokens_kernel",
+      "share": 0.00010829427972482728,
+      "us": 127.36100000000002
+     },
+     {
+      "name": "_get_num_sampled_and_rejected_kernel",
+      "share": 0.00010092053113794664,
+      "us": 118.689
+     },
+     {
+      "name": "triton_red_fused_fused_add_rms_norm_1",
+      "share": 9.991378317590022e-05,
+      "us": 117.50500000000001
+     },
+     {
+      "name": "Memcpy HtoD (Pinned -> Device)",
+      "share": 9.553902112798731e-05,
+      "us": 112.36
+     },
+     {
+      "name": "_compute_slot_mappings_kernel",
+      "share": 9.237507757496806e-05,
+      "us": 108.63899999999998
+     }
+    ],
+    "category_share": {
+     "fp4_gemm": 0.8922392941441757,
+     "attention": 0.04971435971171784,
+     "gemm_other": 0.04362826132505455,
+     "norm_act": 0.009342944199468172,
+     "other": 0.005075140619583578
+    },
+    "fp4_pattern_share": 0.8922392941441759,
+    "marlin_share": 0.0,
+    "fp4_path_confirmed": true
+   }
+  },
+  "bf16": {
+   "ready_s": 96.05994081497192,
+   "startup": {
+    "quant_lines": [
+     "(EngineCore pid=2292) INFO 12-03 14:03:37 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', speculative_config=None, tokenizer='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', skip_toke",
+     "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)"
+    ],
+    "backend_lines": [
+     "(APIServer pid=2265) INFO 12-03 14:03:25 [startup.py:96] non-default args: {'model_tag': '/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', 'model': '/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', 'max_model_len': 8192, 'served_model_name': ['m'], 'gpu_memo",
+     "(EngineCore pid=2292) INFO 12-03 14:03:37 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', speculative_config=None, tokenizer='/weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137', skip_toke",
+     "(EngineCore pid=2292) INFO 12-03 14:03:39 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_6ac3f5513d2b4331a23727f9b7311e99 backend=nccl",
+     "(EngineCore pid=2292) WARNING 12-03 14:03:39 [flashinfer.py:151] FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.3 (flashinfer-cubin not installed, flashinfer-jit-cache 0.7.3). FlashInfer then downloads and compiles kernels at startup, which can take several minute",
+     "(EngineCore pid=2292) INFO 12-03 14:03:46 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+     "(EngineCore pid=2292) INFO 12-03 14:03:46 [flash_attn.py:1131] Using FlashAttention version 2",
+     "(EngineCore pid=2292) INFO 12-03 14:04:15 [topk_topp_sampler.py:119] Using FlashInfer for top-p & top-k sampling.",
+     "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('fp4_gemm',)",
+     "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:591] Using FlashInfer managed autotune cache (root=/cache/flashinfer_autotune). Pass --disable-flashinfer-autotune to skip autotuning.",
+     "2026-12-03 14:04:29,483 - INFO - autotuner.py:1121 - flashinfer.jit: [Autotuner]: Autotuning process starts ...",
+     "2026-12-03 14:04:29,670 - INFO - autotune_cache.py:582 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/cache/flashinfer_autotune/v2/4ffafc8f3e610d2e', hits=0, misses=0)",
+     "(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:476] Running FlashInfer autotune with 8192 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 8192)."
+    ],
+    "kv_tokens": 67584,
+    "kv_blocks": null,
+    "max_concurrency_at_len": 8.25
+   },
+   "precision_check": {
+    "precision": "bf16",
+    "marlin_fallback": false,
+    "fp4_kernel_lines": []
+   },
+   "profile": {
+    "trace": "/tmp/prof_bf16/rank0.1796306694703354584.pt.trace.json.gz",
+    "total_kernel_us": 2251357.642000003,
+    "top": [
+     {
+      "name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 7, false, c",
+      "share": 0.8407682993975417,
+      "us": 1892870.1360000018
+     },
+     {
+      "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8",
+      "share": 0.07653831571909776,
+      "us": 172315.12199999968
+     },
+     {
+      "name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, c",
+      "share": 0.02277699333209714,
+      "us": 51279.158
+     },
+     {
+      "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x128_64x4_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x128_64x4_tn_align8::",
+      "share": 0.01296405842213139,
+      "us": 29186.732
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cu",
+      "share": 0.011896690023983652,
+      "us": 26783.70400000079
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::b",
+      "share": 0.007744835682575163,
+      "us": 17436.394999999902
+     },
+     {
+      "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x64_64x4_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x64_64x4_tn_align8::",
+      "share": 0.007028000662721883,
+      "us": 15822.542999999996
+     },
+     {
+      "name": "triton_red_fused_fused_add_rms_norm_0",
+      "share": 0.0037264079431410893,
+      "us": 8389.477000000203
+     },
+     {
+      "name": "triton_red_fused_fused_add_rms_norm_2",
+      "share": 0.003073186983234411,
+      "us": 6918.842999999725
+     },
+     {
+      "name": "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, true, fa",
+      "share": 0.0025873774523116136,
+      "us": 5825.112000000249
+     },
+     {
+      "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*,",
+      "share": 0.0024832624971275166,
+      "us": 5590.712000000044
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      "share": 0.0021719907618302937,
+      "us": 4889.92800000004
+     },
+     {
+      "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_4",
+      "share": 0.002133006284925122,
+      "us": 4802.160000000208
+     },
+     {
+      "name": "triton_poi_fused_mul_silu_slice_1",
+      "share": 0.0014105759745834522,
+      "us": 3175.7110000000566
+     },
+     {
+      "name": "memcpy32_post",
+      "share": 0.0011780314022626706,
+      "us": 2652.170000000043
+     },
+     {
+      "name": "_gumbel_sample_kernel",
+      "share": 0.0003893690560959744,
+      "us": 876.6089999999998
+     },
+     {
+      "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::b",
+      "share": 0.00020124923359466826,
+      "us": 453.08400000000006
+     },
+     {
+      "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at::TensorIteratorBase&",
+      "share": 0.00012650144725428732,
+      "us": 284.8
+     },
+     {
+      "name": "triton_red_fused__to_copy_embedding_rms_norm_0",
+      "share": 0.00010864821982823804,
+      "us": 244.60599999999994
+     },
+     {
+      "name": "_post_update_kernel",
+      "share": 6.994535077958966e-05,
+      "us": 157.47200000000004
+     },
+     {
+      "name": "_gather_block_tables_kernel",
+      "share": 6.91489424406608e-05,
+      "us": 155.679
+     },
+     {
+      "name": "_combine_sampled_and_draft_tokens_kernel",
+      "share": 5.371336732291594e-05,
+      "us": 120.92800000000003
+     },
+     {
+      "name": "_get_num_sampled_and_rejected_kernel",
+      "share": 5.256161784001433e-05,
+      "us": 118.33499999999995
+     },
+     {
+      "name": "Memcpy HtoD (Pinned -> Device)",
+      "share": 4.9605179522161334e-05,
+      "us": 111.67899999999997
+     },
+     {
+      "name": "_compute_slot_mappings_kernel",
+      "share": 4.8853188826229116e-05,
+      "us": 109.98600000000006
+     }
+    ],
+    "category_share": {
+     "gemm_other": 0.9626630449859015,
+     "attention": 0.022326037437281,
+     "norm_act": 0.012697998073111208,
+     "other": 0.0023129195037063046
+    },
+    "fp4_pattern_share": 0.0,
+    "marlin_share": 0.0,
+    "fp4_path_confirmed": false
+   }
+  }
+ },
+ "sanity": {
+  "nvfp4": "The capital of France is Paris.",
+  "bf16": "The capital of France is Paris."
+ },
+ "truncated": false,
+ "t_start": 1796305805.1616344,
+ "run_id": "1203_135000",
+ "restarts": 0,
+ "env": {
+  "nvidia_smi_q": "Driver Version                                         : 620.70.06 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]\n    Product Name                                       : NVIDIA RTX PRO 6000 Blackwell Server Edition\n    VBIOS Version                                      : 98.02.9E.00.03",
+  "torch": "2.14.0+cu130 cuda 13.0",
+  "capability": [
+   12,
+   0
+  ],
+  "vllm": "Version: 0.34.0",
+  "pip_subset": "compressed-tensors                       0.17.0\nflashinfer-jit-cache                     0.7.3+cu130\nflashinfer-jit-cache-sm100a              0.7.3+cu130\nflashinfer-jit-cache-sm103a              0.7.3+cu130\nflashinfer-jit-cache-sm120f              0.7.3+cu130\nflashinfer-jit-cache-sm80                0.7.3+cu130\nflashinfer-jit-cache-sm89                0.7.3+cu130\nflashinfer-jit-cache-sm90a               0.7.3+cu130\nflashinfer-python                        0.7.3\nnvidia-cutlass-dsl                       4.8.0\nnvidia-cutlass-dsl-libs-base             4.8.0\nnvidia-cutlass-dsl-libs-core             4.8.0\nnvidia-cutlass-dsl-libs-cu12             4.8.0\nnvidia-cutlass-dsl-libs-cu13             4.8.0\ntransformers                             5.22.2",
+  "clocks_power": "clocks.max.sm [MHz], power.limit [W]\n2430 MHz, 600.00 W"
+ },
+ "autotune": "FlashInfer fp4_gemm autotune SKIPPED (VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=fp4_gemm): on RTX PRO 6000 it yielded no tuned winners in 6 full passes (cache=0, winners=0), so NVFP4 uses FlashInfer default tactics; reason not verified",
+ "ready_s": {
+  "nvfp4": 224.1317036151886,
+  "bf16": 96.05994081497192
+ },
+ "dropped_flags": []
+}

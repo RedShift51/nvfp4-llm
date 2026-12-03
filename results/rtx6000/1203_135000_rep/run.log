@@ -1,0 +1,786 @@
+2026-12-03 13:50:07,690 DEBUG sh rc=0: nvidia-smi -q | grep -E "Product Name|Driver Version|VBIOS"
+Driver Version                                         : 620.70.06 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
+    Product Name                                       : NVIDIA RTX PRO 6000 Blackwell Server Edition
+    VBIOS Version                                      : 98.02.9E.00.03
+2026-12-03 13:50:08,351 DEBUG sh rc=0: pip show vllm | grep -i '^version'
+Version: 0.34.0
+2026-12-03 13:50:08,829 DEBUG sh rc=0: pip list 2>/dev/null | grep -iE "flashinfer|cutlass|modelopt|compressed-tensors|transformers"
+compressed-tensors                       0.17.0
+flashinfer-jit-cache                     0.7.3+cu130
+flashinfer-jit-cache-sm100a              0.7.3+cu130
+flashinfer-jit-cache-sm103a              0.7.3+cu130
+flashinfer-jit-cache-sm120f              0.7.3+cu130
+flashinfer-jit-cache-sm80                0.7.3+cu130
+flashinfer-jit-cache-sm89                0.7.3+cu130
+flashinfer-jit-cache-sm90a               0.7.3+cu130
+flashinfer-python                        0.7.3
+nvidia-cutlass-dsl                       4.8.0
+nvidia-cutlass-dsl-libs-base             4.8.0
+nvidia-cutlass-dsl-libs-core             4.8.0
+nvidia-cutlass-dsl-libs-cu12             4.8.0
+nvidia-cutlass-dsl-libs-cu13             4.8.0
+transformers                             5.22.2
+2026-12-03 13:50:08,858 DEBUG sh rc=0: nvidia-smi --query-gpu=clocks.max.sm,power.limit --format=csv
+clocks.max.sm [MHz], power.limit [W]
+2430 MHz, 600.00 W
+2026-12-03 13:50:08,859 INFO env: {"nvidia_smi_q": "Driver Version                                         : 620.70.06 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]\n    Product Name                                       : NVIDIA RTX PRO 6000 Blackwell Server Edition\n    VBIOS Version                                      : 98.02.9E.00.03", "torch": "2.14.0+cu130 cuda 13.0", "capability": [12, 0], "vllm": "Version: 0.34.0", "pip_subset": "compressed-tensors                       0.17.0\nflashinfer-jit-cache                     0.7.3+cu130\nflashinfer-jit-cache-sm100a              0.7.3+cu130\nflashinfer-jit-cache-sm103a              0.7.3+cu130\nflashinfer-jit-cache-sm120f              0.7.3+cu130\nflashinfer-jit-cache-sm80                0.7.3+cu130\nflashinfer-jit-cache-sm89                0.7.3+cu130\nflashinfer-jit-cache-sm90a               0.7.3+cu130\nflashinfer-python                        0.7.3\nnvidia-cutlass-dsl                       4.8.0\nnvidia-cutlass-dsl-libs-base             4.8.0\nnvidia-cutlass-dsl-libs-core             4.8.0\nnvidia-cutlass-dsl-libs-cu12             4.8.0\nnvidia-cutlass-dsl-libs-cu13             4.8.0\ntransformers                             5.22.2", "clocks_power": "clocks.max.sm [MHz], power.limit [W]\n2430 MHz, 600.00 W"}
+2026-12-03 13:50:25,598 DEBUG sh rc=0: vllm serve --help=all 2>&1 || vllm serve --help 2>&1
+ai/en/v0.34.0/api/vllm/con
+                        fig/#vllm.config.WatchdogConfig
+                        Should either be a valid JSON string or JSON keys
+                        passed individually. (default:
+                        WatchdogConfig(timeout=300, check_interval=10,
+                        dump_dir=''))
+  --watermark-config WATERMARK_CONFIG
+                        Text watermarking configuration.
+                        API docs: https://docs.vllm.ai/en/v0.34.0/api/vllm/con
+                        fig/#vllm.config.WatermarkConfig
+                        Should either be a valid JSON string or JSON keys
+                        passed individually. (default: None)
+  --weight-transfer-config WEIGHT_TRANSFER_CONFIG
+                        The configurations for weight transfer during RL
+                        training.
+                        API docs: https://docs.vllm.ai/en/v0.34.0/api/vllm/con
+                        fig/#vllm.config.WeightTransferConfig
+                        Should either be a valid JSON string or JSON keys
+                        passed individually. (default: None)
+
+When passing JSON CLI arguments, the following sets of arguments are equivalent:
+   --json-arg '{"key1": "value1", "key2": {"key3": "value2"}}'
+   --json-arg.key1 value1 --json-arg.key2.key3 value2
+
+Additionally, list elements can be passed individually using +:
+   --json-arg '{"key4": ["value3", "value4", "value5"]}'
+   --json-arg.key4+ value3 --json-arg.key4+='value4,value5'
+2026-12-03 13:50:25,627 INFO waiting for main_nvfp4 server (0s): 
+2026-12-03 13:50:55,644 INFO waiting for main_nvfp4 server (30s): (EngineCore pid=77) WARNING 12-03 13:50:51 [flashinfer.py:151] FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.3 (flashinfer-cubin not installed, flashinfer-jit-cach
+2026-12-03 13:50:55,662 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:50:55,663 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:51:25,662 INFO waiting for main_nvfp4 server (60s): (EngineCore pid=77) INFO 12-03 13:51:23 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.79 s
+2026-12-03 13:51:26,234 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:51:26,235 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:51:55,677 INFO waiting for main_nvfp4 server (90s): (EngineCore pid=77) INFO 12-03 13:51:28 [kernel_warmup.py:476] Running FlashInfer autotune with 8192 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048,
+2026-12-03 13:51:56,245 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:51:56,246 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: ['(EngineCore pid=77) INFO 12-03 13:51:27 [kernel_warmup.py:591] Using FlashInfer managed autotune cache (root=/cache/flashinfer_autotune). Pass --disable-flashinfer-autotune to skip autotuning.', "2026-12-03 13:51:28,430 - INFO - autotune_cache.py:582 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/cache/flashinfer_autotune/v2/4ffafc8f3e610d2e', hits=0, misses=0)"]
+2026-12-03 13:52:25,694 INFO waiting for main_nvfp4 server (120s): 2026-12-03 13:52:07,390 - INFO - autotuner.py:1146 - flashinfer.jit: [Autotuner]: Autotuning process ends
+2026-12-03 13:52:26,257 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:52:26,258 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:52:55,710 INFO waiting for main_nvfp4 server (150s): Capturing CUDA graphs (FULL):   6%|▌         | 2/35 [00:00<00:04,  7.50it/s]
+2026-12-03 13:52:56,266 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:52:56,268 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:53:25,726 INFO waiting for main_nvfp4 server (180s): Capturing CUDA graphs (FULL):  80%|████████  | 28/35 [00:03<00:00,  7.93it/s]
+2026-12-03 13:53:26,276 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:53:26,277 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:53:55,745 INFO waiting for main_nvfp4 server (210s): Capturing CUDA graphs (FULL):  80%|████████  | 28/35 [00:03<00:00,  7.93it/s]
+2026-12-03 13:53:56,285 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:53:56,287 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:54:09,766 INFO precision check: {'precision': 'nvfp4', 'marlin_fallback': False, 'fp4_kernel_lines': ['FlashInferCutlassNvFp4LinearKernel']}
+2026-12-03 13:54:22,153 INFO GATE nvfp4: fp4_confirmed=True fp4_share=0.892 marlin=0.000 cats={'fp4_gemm': 0.8922392941441757, 'attention': 0.04971435971171784, 'gemm_other': 0.04362826132505455, 'norm_act': 0.009342944199468172, 'other': 0.005075140619583578}
+2026-12-03 13:54:22,154 INFO    kernel 0.854 _ZN7cutlass13device_kernelINS_4gemm6kernel13GemmUniversalIN4cute5tupleIJiiiiEEENS1_10collective13CollectiveMmaINS1_42Mai
+2026-12-03 13:54:22,154 INFO    kernel 0.044 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, floa
+2026-12-03 13:54:22,154 INFO    kernel 0.023 void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t,
+2026-12-03 13:54:22,154 INFO    kernel 0.015 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_k
+2026-12-03 13:54:22,154 INFO    kernel 0.013 void vllm::cvt_fp16_to_fp4<__nv_bfloat16, false, false>(int, int, int, int, __nv_bfloat16 const*, float const*, unsigned
+2026-12-03 13:54:22,154 INFO    kernel 0.011 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const
+2026-12-03 13:54:22,154 INFO    kernel 0.010 triton_red_fused_fused_add_rms_norm_scaled_fp4_quant_0
+2026-12-03 13:54:22,154 INFO    kernel 0.008 void vllm::silu_mul_cvt_fp16_to_fp4<__nv_bfloat16, false>(int, int, int, int, int, __nv_bfloat16 const*, float const*, u
+2026-12-03 13:54:22,154 INFO    kernel 0.007 triton_red_fused_fused_add_rms_norm_scaled_fp4_quant_1
+2026-12-03 13:54:22,154 INFO    kernel 0.005 triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3
+2026-12-03 13:54:22,155 INFO KV nvfp4: {'kv_tokens': 236544, 'kv_blocks': None, 'max_concurrency_at_len': 28.88}
+2026-12-03 13:54:26,297 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:54:26,299 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:54:56,307 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:54:56,310 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:55:16,955 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f --max-concurrency 8 --num-prompts 50 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_nvfp4_warmup.raw.json --dataset-name sharegpt --dataset-path /weights/sharegpt/ShareGPT_V3_unfiltered
+t/s]
+ 96%|█████████▌| 48/50 [00:34<00:01,  1.16it/s]
+100%|██████████| 50/50 [00:37<00:00,  1.25s/it]
+100%|██████████| 50/50 [00:37<00:00,  1.32it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     50        
+Failed requests:                         0         
+Maximum request concurrency:             8         
+Benchmark duration (s):                  37.89     
+Total input tokens:                      12732     
+Total generated tokens:                  10349     
+Request throughput (req/s):              1.32      
+Output token throughput (tok/s):         273.14    
+Peak output token throughput (tok/s):    328.00    
+Peak concurrent requests:                12.00     
+Total token throughput (tok/s):          609.18    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          93.53     
+Median TTFT (ms):                        85.00     
+P99 TTFT (ms):                           137.82    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          24.86     
+Median TPOT (ms):                        24.79     
+P99 TPOT (ms):                           26.10     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           24.96     
+Median ITL (ms):                         24.65     
+P99 ITL (ms):                            37.61     
+==================================================
+2026-12-03 13:55:16,977 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 13:55:26,318 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:55:26,322 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:55:56,331 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:55:56,334 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:56:26,342 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:56:26,346 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:56:56,353 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:56:56,357 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:57:26,364 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:57:26,368 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:57:56,376 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:57:56,380 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:58:26,388 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:58:26,391 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:58:47,800 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f --max-concurrency 1 --num-prompts 32 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_nvfp4_A_c1_r2.raw.json --dataset-name random --random-input-len 1024 --random-output-len 256  --ignor
+/it]
+ 97%|█████████▋| 31/32 [03:12<00:06,  6.13s/it]
+100%|██████████| 32/32 [03:18<00:00,  6.13s/it]
+100%|██████████| 32/32 [03:18<00:00,  6.19s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     32        
+Failed requests:                         0         
+Maximum request concurrency:             1         
+Benchmark duration (s):                  198.17    
+Total input tokens:                      33024     
+Total generated tokens:                  8192      
+Request throughput (req/s):              0.16      
+Output token throughput (tok/s):         41.34     
+Peak output token throughput (tok/s):    44.00     
+Peak concurrent requests:                2.00      
+Total token throughput (tok/s):          207.98    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          91.67     
+Median TTFT (ms):                        91.69     
+P99 TTFT (ms):                           94.83     
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          23.92     
+Median TPOT (ms):                        23.98     
+P99 TPOT (ms):                           24.60     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           23.92     
+Median ITL (ms):                         24.02     
+P99 ITL (ms):                            24.78     
+==================================================
+2026-12-03 13:58:47,822 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 13:58:47,823 INFO RESULT rtx6000_rep_nvfp4_A_c1_r2        41.3 tok/s  ttft   91.7 ms  tpot 23.92 ms  util 94%  {'sm_clock_min': 2295.0, 'power_mean': 307.46406862745096, 'running_max': 1.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 28.3}
+2026-12-03 13:58:56,400 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:58:56,404 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:59:07,151 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f --max-concurrency 1 --num-prompts 24 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_nvfp4_C_c1_r3.raw.json --dataset-name random --random-input-len 4096 --random-output-len 1  --ignore-
+t/s]
+ 96%|█████████▌| 23/24 [00:06<00:00,  3.82it/s]
+100%|██████████| 24/24 [00:06<00:00,  3.81it/s]
+100%|██████████| 24/24 [00:06<00:00,  3.78it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     24        
+Failed requests:                         0         
+Maximum request concurrency:             1         
+Benchmark duration (s):                  6.35      
+Total input tokens:                      98496     
+Total generated tokens:                  24        
+Request throughput (req/s):              3.78      
+Output token throughput (tok/s):         3.78      
+Peak output token throughput (tok/s):    4.00      
+Peak concurrent requests:                5.00      
+Total token throughput (tok/s):          15523.95  
+---------------Time to First Token----------------
+Mean TTFT (ms):                          264.15    
+Median TTFT (ms):                        264.70    
+P99 TTFT (ms):                           269.64    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          0.00      
+Median TPOT (ms):                        0.00      
+P99 TPOT (ms):                           0.00      
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+2026-12-03 13:59:07,175 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 13:59:07,176 INFO RESULT rtx6000_rep_nvfp4_C_c1_r3         3.8 tok/s  ttft  264.1 ms  tpot -1.00 ms  util 30%  {'sm_clock_min': 2302.0, 'power_mean': 232.66947368421054, 'running_max': 0.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 13:59:26,412 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:59:26,417 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 13:59:56,424 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 13:59:56,429 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:00:18,192 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f --max-concurrency 32 --num-prompts 256 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_nvfp4_sharegpt_c32_r2.raw.json --dataset-name sharegpt --dataset-path /weights/sharegpt/ShareGPT_V3
+00%|█████████▉| 255/256 [00:53<00:00,  1.07it/s]
+100%|██████████| 256/256 [00:54<00:00,  1.17s/it]
+100%|██████████| 256/256 [00:54<00:00,  4.66it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     256       
+Failed requests:                         0         
+Maximum request concurrency:             32        
+Benchmark duration (s):                  54.94     
+Total input tokens:                      57313     
+Total generated tokens:                  55799     
+Request throughput (req/s):              4.66      
+Output token throughput (tok/s):         1015.72   
+Peak output token throughput (tok/s):    1342.00   
+Peak concurrent requests:                43.00     
+Total token throughput (tok/s):          2059.01   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          95.81     
+Median TTFT (ms):                        87.96     
+P99 TTFT (ms):                           145.53    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          25.77     
+Median TPOT (ms):                        25.77     
+P99 TPOT (ms):                           29.62     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           25.71     
+Median ITL (ms):                         24.04     
+P99 ITL (ms):                            62.08     
+==================================================
+2026-12-03 14:00:18,215 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:00:18,217 INFO RESULT rtx6000_rep_nvfp4_sharegpt_c32_r2   1015.7 tok/s  ttft   95.8 ms  tpot 25.77 ms  util 78%  {'sm_clock_min': 2295.0, 'power_mean': 297.898115942029, 'running_max': 32.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 23.6}
+2026-12-03 14:00:26,438 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:00:26,443 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:00:56,454 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:00:56,460 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:01:26,467 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:01:26,474 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:01:27,531 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f --max-concurrency 32 --num-prompts 256 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_nvfp4_sharegpt_c32_r3.raw.json --dataset-name sharegpt --dataset-path /weights/sharegpt/ShareGPT_V3
+00%|█████████▉| 255/256 [00:51<00:00,  1.08it/s]
+100%|██████████| 256/256 [00:53<00:00,  1.17s/it]
+100%|██████████| 256/256 [00:53<00:00,  4.82it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     256       
+Failed requests:                         0         
+Maximum request concurrency:             32        
+Benchmark duration (s):                  53.10     
+Total input tokens:                      57313     
+Total generated tokens:                  55771     
+Request throughput (req/s):              4.82      
+Output token throughput (tok/s):         1050.39   
+Peak output token throughput (tok/s):    1340.00   
+Peak concurrent requests:                45.00     
+Total token throughput (tok/s):          2129.81   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          85.42     
+Median TTFT (ms):                        79.39     
+P99 TTFT (ms):                           143.43    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          24.76     
+Median TPOT (ms):                        24.86     
+P99 TPOT (ms):                           26.00     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           24.68     
+Median ITL (ms):                         24.24     
+P99 ITL (ms):                            31.00     
+==================================================
+2026-12-03 14:01:27,557 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:01:27,559 INFO RESULT rtx6000_rep_nvfp4_sharegpt_c32_r3   1050.4 tok/s  ttft   85.4 ms  tpot 24.76 ms  util 76%  {'sm_clock_min': 2287.0, 'power_mean': 285.6997014925373, 'running_max': 32.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:01:48,420 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f --max-concurrency 1 --num-prompts 24 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_nvfp4_C_c1_r2.raw.json --dataset-name random --random-input-len 4096 --random-output-len 1  --ignore-
+t/s]
+ 96%|█████████▌| 23/24 [00:07<00:00,  3.09it/s]
+100%|██████████| 24/24 [00:07<00:00,  3.10it/s]
+100%|██████████| 24/24 [00:07<00:00,  3.08it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     24        
+Failed requests:                         0         
+Maximum request concurrency:             1         
+Benchmark duration (s):                  7.78      
+Total input tokens:                      98496     
+Total generated tokens:                  24        
+Request throughput (req/s):              3.08      
+Output token throughput (tok/s):         3.08      
+Peak output token throughput (tok/s):    3.00      
+Peak concurrent requests:                4.00      
+Total token throughput (tok/s):          12657.08  
+---------------Time to First Token----------------
+Mean TTFT (ms):                          324.03    
+Median TTFT (ms):                        323.90    
+P99 TTFT (ms):                           330.42    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          0.00      
+Median TPOT (ms):                        0.00      
+P99 TPOT (ms):                           0.00      
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+2026-12-03 14:01:48,442 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:01:48,443 INFO RESULT rtx6000_rep_nvfp4_C_c1_r2         3.1 tok/s  ttft  324.0 ms  tpot -1.00 ms  util 38%  {'sm_clock_min': 2302.0, 'power_mean': 266.68857142857144, 'running_max': 0.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:01:56,482 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:01:56,489 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:02:26,498 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:02:26,506 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:02:56,514 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:02:56,522 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:03:02,674 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/RedHatAI/Qwen3-32B-NVFP4/10a4cab9378ab938be865492b96ff42faff11c3f --max-concurrency 32 --num-prompts 64 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_nvfp4_B_isl8000.raw.json --dataset-name random --random-input-len 8000 --random-output-len 128  --ig
+t/s]
+ 94%|█████████▍| 60/64 [00:59<00:01,  2.54it/s]
+100%|██████████| 64/64 [00:59<00:00,  3.93it/s]
+100%|██████████| 64/64 [00:59<00:00,  1.08it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     64        
+Failed requests:                         0         
+Maximum request concurrency:             32        
+Benchmark duration (s):                  59.16     
+Total input tokens:                      512512    
+Total generated tokens:                  8192      
+Request throughput (req/s):              1.08      
+Output token throughput (tok/s):         138.47    
+Peak output token throughput (tok/s):    464.00    
+Peak concurrent requests:                36.00     
+Total token throughput (tok/s):          8801.80   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          8971.65   
+Median TTFT (ms):                        8307.68   
+P99 TTFT (ms):                           23015.84  
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          148.95    
+Median TPOT (ms):                        148.34    
+P99 TPOT (ms):                           217.46    
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           148.95    
+Median ITL (ms):                         62.38     
+P99 ITL (ms):                            869.99    
+==================================================
+2026-12-03 14:03:02,706 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:03:02,708 INFO RESULT rtx6000_rep_nvfp4_B_isl8000     138.5 tok/s  ttft 8971.6 ms  tpot 148.95 ms  util 79%  {'sm_clock_min': 2265.0, 'power_mean': 440.0731944444444, 'running_max': 29.0, 'waiting_max': 24.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:03:02,709 INFO kill_procs(vllm|EngineCore|VLLM): [(48, 'sh'), (50, 'vllm'), (77, 'VLLM::EngineCore')]
+2026-12-03 14:03:03,389 INFO vllm killed, port free, gpu mem 4 MiB (0s)
+2026-12-03 14:03:15,356 DEBUG sh rc=0: vllm serve --help=all 2>&1 || vllm serve --help 2>&1
+ai/en/v0.34.0/api/vllm/con
+                        fig/#vllm.config.WatchdogConfig
+                        Should either be a valid JSON string or JSON keys
+                        passed individually. (default:
+                        WatchdogConfig(timeout=300, check_interval=10,
+                        dump_dir=''))
+  --watermark-config WATERMARK_CONFIG
+                        Text watermarking configuration.
+                        API docs: https://docs.vllm.ai/en/v0.34.0/api/vllm/con
+                        fig/#vllm.config.WatermarkConfig
+                        Should either be a valid JSON string or JSON keys
+                        passed individually. (default: None)
+  --weight-transfer-config WEIGHT_TRANSFER_CONFIG
+                        The configurations for weight transfer during RL
+                        training.
+                        API docs: https://docs.vllm.ai/en/v0.34.0/api/vllm/con
+                        fig/#vllm.config.WeightTransferConfig
+                        Should either be a valid JSON string or JSON keys
+                        passed individually. (default: None)
+
+When passing JSON CLI arguments, the following sets of arguments are equivalent:
+   --json-arg '{"key1": "value1", "key2": {"key3": "value2"}}'
+   --json-arg.key1 value1 --json-arg.key2.key3 value2
+
+Additionally, list elements can be passed individually using +:
+   --json-arg '{"key4": ["value3", "value4", "value5"]}'
+   --json-arg.key4+ value3 --json-arg.key4+='value4,value5'
+2026-12-03 14:03:15,358 INFO waiting for main_bf16 server (0s): 
+2026-12-03 14:03:45,366 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:03:45,367 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:03:45,374 INFO waiting for main_bf16 server (30s): (EngineCore pid=2292) INFO 12-03 14:03:40 [model_runner.py:412] Loading model from scratch...
+2026-12-03 14:04:15,377 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:04:15,378 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:04:15,393 INFO waiting for main_bf16 server (60s): (EngineCore pid=2292) INFO 12-03 14:04:14 [default_loader.py:543] Loading weights took 28.40 seconds
+2026-12-03 14:04:45,387 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:04:45,388 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: ['(EngineCore pid=2292) INFO 12-03 14:04:29 [kernel_warmup.py:591] Using FlashInfer managed autotune cache (root=/cache/flashinfer_autotune). Pass --disable-flashinfer-autotune to skip autotuning.', "2026-12-03 14:04:29,670 - INFO - autotune_cache.py:582 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/cache/flashinfer_autotune/v2/4ffafc8f3e610d2e', hits=0, misses=0)"]
+2026-12-03 14:04:45,411 INFO waiting for main_bf16 server (90s): Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:01<00:02, 11.36it/s]
+2026-12-03 14:04:51,425 INFO precision check: {'precision': 'bf16', 'marlin_fallback': False, 'fp4_kernel_lines': []}
+2026-12-03 14:05:04,680 INFO GATE bf16: fp4_confirmed=False fp4_share=0.000 marlin=0.000 cats={'gemm_other': 0.9626630449859015, 'attention': 0.022326037437281, 'norm_act': 0.012697998073111208, 'other': 0.0023129195037063046}
+2026-12-03 14:05:04,681 INFO    kernel 0.841 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, floa
+2026-12-03 14:05:04,681 INFO    kernel 0.077 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf1
+2026-12-03 14:05:04,681 INFO    kernel 0.023 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, floa
+2026-12-03 14:05:04,681 INFO    kernel 0.013 void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x128_64x4_tn_align8>(cutlass_80_tensorop_bf16_s168
+2026-12-03 14:05:04,681 INFO    kernel 0.012 void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t,
+2026-12-03 14:05:04,681 INFO    kernel 0.008 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_k
+2026-12-03 14:05:04,681 INFO    kernel 0.007 void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x64_64x4_tn_align8>(cutlass_80_tensorop_bf16_s168
+2026-12-03 14:05:04,681 INFO    kernel 0.004 triton_red_fused_fused_add_rms_norm_0
+2026-12-03 14:05:04,681 INFO    kernel 0.003 triton_red_fused_fused_add_rms_norm_2
+2026-12-03 14:05:04,681 INFO    kernel 0.003 void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat16
+2026-12-03 14:05:04,693 INFO KV bf16: {'kv_tokens': 67584, 'kv_blocks': None, 'max_concurrency_at_len': 8.25}
+2026-12-03 14:05:15,397 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:05:15,400 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:05:45,408 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:05:45,411 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:06:15,419 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:06:15,422 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:06:32,850 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137 --max-concurrency 8 --num-prompts 50 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_bf16_warmup.raw.json --dataset-name sharegpt --dataset-path /weights/sharegpt/ShareGPT_V3_unfiltered_cleaned_sp
+/it]
+ 98%|█████████▊| 49/50 [01:05<00:01,  1.27s/it]
+100%|██████████| 50/50 [01:12<00:00,  2.72s/it]
+100%|██████████| 50/50 [01:12<00:00,  1.44s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     50        
+Failed requests:                         0         
+Maximum request concurrency:             8         
+Benchmark duration (s):                  72.25     
+Total input tokens:                      12732     
+Total generated tokens:                  10349     
+Request throughput (req/s):              0.69      
+Output token throughput (tok/s):         143.24    
+Peak output token throughput (tok/s):    176.00    
+Peak concurrent requests:                11.00     
+Total token throughput (tok/s):          319.47    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          187.77    
+Median TTFT (ms):                        170.61    
+P99 TTFT (ms):                           290.93    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          47.42     
+Median TPOT (ms):                        47.54     
+P99 TPOT (ms):                           50.62     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           47.58     
+Median ITL (ms):                         46.60     
+P99 ITL (ms):                            79.28     
+==================================================
+2026-12-03 14:06:32,873 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:06:45,430 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:06:45,433 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:07:15,441 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:07:15,444 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:07:45,452 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:07:45,456 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:08:15,463 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:08:15,467 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:08:42,806 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137 --max-concurrency 32 --num-prompts 256 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_bf16_sharegpt_c32_r3.raw.json --dataset-name sharegpt --dataset-path /weights/sharegpt/ShareGPT_V3_unfiltered
+00%|█████████▉| 255/256 [01:50<00:01,  1.87s/it]
+100%|██████████| 256/256 [01:53<00:00,  2.36s/it]
+100%|██████████| 256/256 [01:53<00:00,  2.25it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     256       
+Failed requests:                         0         
+Maximum request concurrency:             32        
+Benchmark duration (s):                  113.99    
+Total input tokens:                      57313     
+Total generated tokens:                  55799     
+Request throughput (req/s):              2.25      
+Output token throughput (tok/s):         489.52    
+Peak output token throughput (tok/s):    640.00    
+Peak concurrent requests:                40.00     
+Total token throughput (tok/s):          992.32    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          197.09    
+Median TTFT (ms):                        174.24    
+P99 TTFT (ms):                           299.80    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          53.72     
+Median TPOT (ms):                        54.05     
+P99 TPOT (ms):                           62.09     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           53.60     
+Median ITL (ms):                         50.37     
+P99 ITL (ms):                            140.88    
+==================================================
+2026-12-03 14:08:42,830 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:08:42,832 INFO RESULT rtx6000_rep_bf16_sharegpt_c32_r3    489.5 tok/s  ttft  197.1 ms  tpot 53.72 ms  util 87%  {'sm_clock_min': 2287.0, 'power_mean': 383.5716, 'running_max': 32.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:08:45,476 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:08:45,481 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:09:15,489 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:09:15,494 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:09:45,502 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:09:45,507 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:10:15,515 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:10:15,520 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:10:45,528 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:10:45,534 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:10:54,696 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137 --max-concurrency 32 --num-prompts 256 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_bf16_sharegpt_c32_r2.raw.json --dataset-name sharegpt --dataset-path /weights/sharegpt/ShareGPT_V3_unfiltered
+00%|█████████▉| 255/256 [01:52<00:01,  1.86s/it]
+100%|██████████| 256/256 [01:55<00:00,  2.37s/it]
+100%|██████████| 256/256 [01:55<00:00,  2.21it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     256       
+Failed requests:                         0         
+Maximum request concurrency:             32        
+Benchmark duration (s):                  115.79    
+Total input tokens:                      57313     
+Total generated tokens:                  55799     
+Request throughput (req/s):              2.21      
+Output token throughput (tok/s):         481.88    
+Peak output token throughput (tok/s):    670.00    
+Peak concurrent requests:                40.00     
+Total token throughput (tok/s):          976.84    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          346.42    
+Median TTFT (ms):                        185.34    
+P99 TTFT (ms):                           1461.27   
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          54.15     
+Median TPOT (ms):                        54.42     
+P99 TPOT (ms):                           62.11     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           53.93     
+Median ITL (ms):                         50.40     
+P99 ITL (ms):                            143.00    
+==================================================
+2026-12-03 14:10:54,722 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:10:54,724 INFO RESULT rtx6000_rep_bf16_sharegpt_c32_r2    481.9 tok/s  ttft  346.4 ms  tpot 54.15 ms  util 87%  {'sm_clock_min': 2242.0, 'power_mean': 387.5670866141732, 'running_max': 32.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:11:15,542 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:11:15,548 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:11:26,682 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137 --max-concurrency 1 --num-prompts 24 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_bf16_C_c1_r3.raw.json --dataset-name random --random-input-len 4096 --random-output-len 1  --ignore-eos
+t/s]
+ 96%|█████████▌| 23/24 [00:18<00:00,  1.26it/s]
+100%|██████████| 24/24 [00:19<00:00,  1.26it/s]
+100%|██████████| 24/24 [00:19<00:00,  1.26it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     24        
+Failed requests:                         0         
+Maximum request concurrency:             1         
+Benchmark duration (s):                  19.04     
+Total input tokens:                      98496     
+Total generated tokens:                  24        
+Request throughput (req/s):              1.26      
+Output token throughput (tok/s):         1.26      
+Peak output token throughput (tok/s):    2.00      
+Peak concurrent requests:                3.00      
+Total token throughput (tok/s):          5174.61   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          792.95    
+Median TTFT (ms):                        792.83    
+P99 TTFT (ms):                           799.17    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          0.00      
+Median TPOT (ms):                        0.00      
+P99 TPOT (ms):                           0.00      
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+2026-12-03 14:11:26,706 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:11:26,708 INFO RESULT rtx6000_rep_bf16_C_c1_r3          1.3 tok/s  ttft  793.0 ms  tpot -1.00 ms  util 56%  {'sm_clock_min': 2265.0, 'power_mean': 382.4974193548387, 'running_max': 0.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:11:45,557 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:11:45,563 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:11:58,586 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137 --max-concurrency 1 --num-prompts 24 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_bf16_C_c1_r2.raw.json --dataset-name random --random-input-len 4096 --random-output-len 1  --ignore-eos
+t/s]
+ 96%|█████████▌| 23/24 [00:18<00:00,  1.26it/s]
+100%|██████████| 24/24 [00:19<00:00,  1.26it/s]
+100%|██████████| 24/24 [00:19<00:00,  1.26it/s]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     24        
+Failed requests:                         0         
+Maximum request concurrency:             1         
+Benchmark duration (s):                  19.03     
+Total input tokens:                      98496     
+Total generated tokens:                  24        
+Request throughput (req/s):              1.26      
+Output token throughput (tok/s):         1.26      
+Peak output token throughput (tok/s):    2.00      
+Peak concurrent requests:                3.00      
+Total token throughput (tok/s):          5177.52   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          792.54    
+Median TTFT (ms):                        791.91    
+P99 TTFT (ms):                           797.80    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          0.00      
+Median TPOT (ms):                        0.00      
+P99 TPOT (ms):                           0.00      
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+2026-12-03 14:11:58,610 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:11:58,611 INFO RESULT rtx6000_rep_bf16_C_c1_r2          1.3 tok/s  ttft  792.5 ms  tpot -1.00 ms  util 58%  {'sm_clock_min': 2257.0, 'power_mean': 390.4741935483871, 'running_max': 0.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:12:15,571 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:12:15,577 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:12:45,587 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:12:45,593 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:13:15,600 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:13:15,607 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:13:45,617 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:13:45,624 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:14:15,633 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:14:15,640 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:14:45,648 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:14:45,656 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:15:15,663 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:15:15,670 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:15:45,678 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:15:45,686 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:16:15,695 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:16:15,703 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:16:45,710 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:16:45,718 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:17:15,725 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:17:15,733 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:17:45,740 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:17:45,748 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:18:15,757 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:18:15,765 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:18:38,561 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137 --max-concurrency 1 --num-prompts 32 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_bf16_A_c1_r2.raw.json --dataset-name random --random-input-len 1024 --random-output-len 256  --ignore-eos
+/it]
+ 97%|█████████▋| 31/32 [06:15<00:12, 12.16s/it]
+100%|██████████| 32/32 [06:27<00:00, 12.16s/it]
+100%|██████████| 32/32 [06:27<00:00, 12.11s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     32        
+Failed requests:                         0         
+Maximum request concurrency:             1         
+Benchmark duration (s):                  387.38    
+Total input tokens:                      33024     
+Total generated tokens:                  8192      
+Request throughput (req/s):              0.08      
+Output token throughput (tok/s):         21.15     
+Peak output token throughput (tok/s):    22.00     
+Peak concurrent requests:                2.00      
+Total token throughput (tok/s):          106.40    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          141.78    
+Median TTFT (ms):                        204.18    
+P99 TTFT (ms):                           206.47    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          46.92     
+Median TPOT (ms):                        46.92     
+P99 TPOT (ms):                           46.93     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           46.92     
+Median ITL (ms):                         46.92     
+P99 ITL (ms):                            47.15     
+==================================================
+2026-12-03 14:18:38,585 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:18:38,586 INFO RESULT rtx6000_rep_bf16_A_c1_r2         21.1 tok/s  ttft  141.8 ms  tpot 46.92 ms  util 97%  {'sm_clock_min': 2302.0, 'power_mean': 371.6504166666667, 'running_max': 1.0, 'waiting_max': 0.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:18:45,774 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:18:45,782 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:19:15,790 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:19:15,798 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:19:45,806 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:19:45,815 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:20:15,823 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:20:15,831 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:20:45,840 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:20:45,849 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:21:15,856 DEBUG sh rc=0: stat -c %s /cache/fi_tune/partial_configs.json 2>/dev/null || echo 0
+0
+2026-12-03 14:21:15,865 INFO AUTOTUNE-STORE partial_file_bytes=0 | new server-log lines: []
+2026-12-03 14:21:32,476 DEBUG sh rc=0: vllm bench serve --backend openai-chat --base-url http://localhost:8000 --endpoint /v1/chat/completions --model m --tokenizer /weights/hf/Qwen/Qwen3-32B/9216db5781bf21249d130ec9da846c4624c16137 --max-concurrency 32 --num-prompts 64 --seed 0 --save-result --result-filename /tmp/rtx6000_rep_bf16_B_isl8000.raw.json --dataset-name random --random-input-len 8000 --random-output-len 128  --ignore-eos
+/it]
+ 95%|█████████▌| 61/64 [02:38<00:04,  1.45s/it]
+100%|██████████| 64/64 [02:38<00:00,  1.24it/s]
+100%|██████████| 64/64 [02:38<00:00,  2.48s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     64        
+Failed requests:                         0         
+Maximum request concurrency:             32        
+Benchmark duration (s):                  158.83    
+Total input tokens:                      512512    
+Total generated tokens:                  8192      
+Request throughput (req/s):              0.40      
+Output token throughput (tok/s):         51.58     
+Peak output token throughput (tok/s):    144.00    
+Peak concurrent requests:                34.00     
+Total token throughput (tok/s):          3278.44   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          49612.83  
+Median TTFT (ms):                        63030.06  
+P99 TTFT (ms):                           70768.14  
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          128.31    
+Median TPOT (ms):                        131.37    
+P99 TPOT (ms):                           143.84    
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           128.31    
+Median ITL (ms):                         57.23     
+P99 ITL (ms):                            1630.69   
+==================================================
+2026-12-03 14:21:32,500 DEBUG sh rc=0: nvidia-smi --query-gpu=name --format=csv,noheader
+NVIDIA RTX PRO 6000 Blackwell Server Edition
+2026-12-03 14:21:32,501 INFO RESULT rtx6000_rep_bf16_B_isl8000       51.6 tok/s  ttft 49612.8 ms  tpot 128.31 ms  util 91%  {'sm_clock_min': 2212.0, 'power_mean': 482.90820359281435, 'running_max': 8.0, 'waiting_max': 28.0, 'cpu_core_max_peak': 100.0}
+2026-12-03 14:21:32,502 INFO kill_procs(vllm|EngineCore|VLLM): [(2263, 'sh'), (2265, 'vllm'), (2292, 'VLLM::EngineCore')]
+2026-12-03 14:21:33,144 INFO vllm killed, port free, gpu mem 4 MiB (0s)
+2026-12-03 14:21:33,145 INFO kill_procs(vllm|EngineCore|VLLM): []
+2026-12-03 14:21:33,168 INFO vllm killed, port free, gpu mem 4 MiB (0s)
+2026-12-03 14:21:33,168 INFO RATIO rtx6000_rep_A_c1_r2          nvfp4/bf16 = 1.95  (bf16 21.1, nvfp4 41.3 tok/s)
+2026-12-03 14:21:33,168 INFO RATIO rtx6000_rep_B_isl8000        nvfp4/bf16 = 2.68  (bf16 51.6, nvfp4 138.5 tok/s)
+2026-12-03 14:21:33,168 INFO RATIO rtx6000_rep_C_c1_r2          nvfp4/bf16 = 2.44  (bf16 1.3, nvfp4 3.1 tok/s)
+2026-12-03 14:21:33,168 INFO RATIO rtx6000_rep_C_c1_r3          nvfp4/bf16 = 3.00  (bf16 1.3, nvfp4 3.8 tok/s)
+2026-12-03 14:21:33,168 INFO RATIO rtx6000_rep_sharegpt_c32_r2  nvfp4/bf16 = 2.11  (bf16 481.9, nvfp4 1015.7 tok/s)
+2026-12-03 14:21:33,168 INFO RATIO rtx6000_rep_sharegpt_c32_r3  nvfp4/bf16 = 2.15  (bf16 489.5, nvfp4 1050.4 tok/s)
+2026-12-03 14:21:33,168 INFO COST фактически потрачено: 1888 GPU-секунд (RTX_PRO_6000) = $1.590 | flags=[] kv_equal=False

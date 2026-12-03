@@ -13,7 +13,7 @@ The experiment definition (questions, hypotheses H2a-H2d, stage plan) is in [doc
 |---|---|---|
 | 0 weights into a Modal Volume | CPU | done |
 | 1 plumbing, Qwen3-0.6B | L4 (sm_89) | **done**, see `results/l4_smoke/` |
-| 2 harness validation against the published 1.9-2.1x | RTX PRO 6000 (sm_120) | **done** (`results/rtx6000/1203_112853/`): NVFP4 18/18, BF16 17/18 points; decode ratios 1.90-2.16x = the published range. `fp4_gemm` autotune skipped, see [docs/FINDINGS.md](docs/FINDINGS.md) |
+| 2 harness validation against the published 1.9-2.1x | RTX PRO 6000 (sm_120) | **done** (`results/rtx6000/1203_112853/` + completion run `results/rtx6000/1203_135000_rep/`): all 18 points for both precisions; decode ratios 1.90-2.16x = the published range; repeats agree to 1-2% on throughput. `fp4_gemm` autotune skipped, see [docs/FINDINGS.md](docs/FINDINGS.md) |
 | 3 clean pass | B200 (sm_100) | not run yet |
 
 **RTX PRO 6000 result (Qwen3-32B, vLLM 0.34.0, one card, run `1203_112853`, full tables in [results/rtx6000/1203_112853/REPORT.md](results/rtx6000/1203_112853/REPORT.md)):**
@@ -22,9 +22,9 @@ The experiment definition (questions, hypotheses H2a-H2d, stage plan) is in [doc
 |---|---|
 | ShareGPT C=1 / 8 / 32 / 64 / 128 / 256 | 1.93 / 1.90 / 2.07 / 2.10 / 1.95 / 2.01 |
 | prefill-only (ISL 4096, OSL 1) C=1 / 8 / 32 | 2.99 / 2.82 / 2.76 |
-| points where BF16 queues (its KV cache is 3.5x smaller) | 2.64-3.28 (memory effect on top of speed) |
+| points where BF16 queues (its KV cache is 3.5x smaller), incl. ISL=8000 | 2.64-3.28 (memory effect on top of speed) |
 
-Caveats: one run per point (no confidence intervals); BF16 `B_isl8000` missing (budget cap); FlashInfer `fp4_gemm` autotune was skipped because on sm_120 it
+Caveats: n = 1 per point except three anchors repeated 2-3 times (throughput spread 0.2-2%, TTFT much noisier, no confidence intervals); FlashInfer `fp4_gemm` autotune was skipped because on sm_120 it
 produced no winners (Finding 2b), so NVFP4 ran with FlashInfer's default tactics.
 
 **There are no B200 numbers in this repo yet.** The only numbers here are from an L4, which has no FP4 tensor cores: vLLM runs
@@ -42,7 +42,7 @@ raw per-run JSON and the run log next to it. The L4 stage cost about $0.25 for t
 
 ## Findings and spend
 
-[docs/FINDINGS.md](docs/FINDINGS.md) has the bugs found and fixed, the cold-autotune finding (on RTX PRO 6000 the FP4 GEMM autotune yields no winners, so a cold start never finishes; ~$7.4 went into finding that out), the stage 2 result and the spend log (~$12.5 total so far).
+[docs/FINDINGS.md](docs/FINDINGS.md) has the bugs found and fixed, the cold-autotune finding (on RTX PRO 6000 the FP4 GEMM autotune yields no winners, so a cold start never finishes; ~$7.7 went into finding that out), the stage 2 result and the spend log (~$14.4 total so far).
 
 ## Run it
 
