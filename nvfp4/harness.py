@@ -303,7 +303,7 @@ def bench_serve(tag, model_dir, dataset_args, conc, num_prompts, meta, sharegpt_
     raw = f"/tmp/{tag}.raw.json"
     cmd = (f"vllm bench serve --backend openai-chat --base-url http://localhost:{PORT} --endpoint /v1/chat/completions "
            f"--model m --tokenizer {model_dir} --max-concurrency {conc} --num-prompts {num_prompts} --seed 0 "
-           f"--save-result --result-filename {raw} {dataset_args} {extra}")
+           f"--save-result --save-detailed --result-filename {raw} {dataset_args} {extra}")
     is_random = "--dataset-name random" in dataset_args
     if is_random and "--ignore-eos" not in extra:
         extra = f"{extra} --ignore-eos".strip()   # fixed OSL: without it the model may stop early and the shape is not what we claim
@@ -328,6 +328,8 @@ def bench_serve(tag, model_dir, dataset_args, conc, num_prompts, meta, sharegpt_
     if not os.path.exists(raw):
         raise RuntimeError(f"bench produced no result file; cmd={cmd}\n{log[-3000:]}")
     r = json.load(open(raw))
+    for k in ("generated_texts", "errors", "itls", "start_times", "prompts"):   # --save-detailed also stores texts/inter-token lists: far too big, not needed (keep ttfts, input_lens, output_lens)
+        r.pop(k, None)
     rec = {"tag": tag, "meta": meta, "cmd": cmd, "wall_s": wall, "gpu": gpu, "result": r, "log_tail": log[-1500:],
            "capability": capability, "gpu_name": sh("nvidia-smi --query-gpu=name --format=csv,noheader"), "model_dir": model_dir}
     if r.get("completed") != num_prompts or r.get("failed"):

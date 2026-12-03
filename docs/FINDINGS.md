@@ -59,6 +59,15 @@ Setup: vLLM 0.34.0, FlashInfer 0.7.3, one RTX PRO 6000 Blackwell Server Edition,
   | C_c1, prefill-only (n=3) | 1.3, 1.3, 1.3 | 3.7, 3.1, 3.8 | 2.99, 2.44, 3.00 (TTFT ratio 2.99, 2.45, 3.00) | BF16 0.2%, NVFP4 9% |
 
   Throughput is reproducible to ~1-2% on the decode points, so the 1.9-2.1x claim is not noise. **TTFT is the noisy metric**: ShareGPT C=32 TTFT CV 28% (BF16) / 20% (NVFP4), A_c1 BF16 TTFT 207 vs 142 ms; quote TTFT only as an order of magnitude. The prefill-only point is the noisiest for NVFP4 (24 one-token requests, TTFT 264-324 ms): report it as "about 2.4-3.0x", and prefer TTFT over tok/s there.
+- **TTFT under load (load run `1203_150545`, 2026-12-03, $1.77): the mean is unstable, the median is not.** ShareGPT at C=64/128/256, two repeats per precision on top of the main run, with per-request TTFTs saved (`results/rtx6000/1203_150545_load/ANALYSIS.md`, script `nvfp4/analyze_load.py`). Throughput NVFP4/BF16 is 1.95-2.13x in all nine pairs (BF16 818-819, 1203-1221, 1287-1297 tok/s; spread <2%).
+
+  | C | mean TTFT BF16/NVFP4 (main, r2, r3) | median TTFT BF16/NVFP4 (r2, r3) | p99 ratio (r2, r3) |
+  |---|---|---|---|
+  | 64 | 3.1, 2.3, 2.5 | 2.0, 2.0 | 2.6, 3.1 |
+  | 128 | 2.3, 2.8, 2.8 | 1.9, 2.1 | 4.1, 7.8 |
+  | 256 | **13.1, 10.9, 21.4** | **28.7, 30.0** | 5.4, 20.1 |
+
+  At C=256 BF16 is reproducible: mean TTFT 8607 / 8488 / 8642 ms, median 9.4 s, waiting 151-160. NVFP4 is bimodal around its own KV capacity (236,544 tokens): in two of three runs a queue formed (waiting 93, 121; mean TTFT 657, 782 ms), in one it did not (waiting 0; 403 ms). So the **mean ratio ranges 11-21x and should not be quoted as one number**. The **median per-request TTFT is stable**: NVFP4 331 / 314 ms in the repeats (queue and no queue), BF16 9492 / 9429 ms, i.e. about 30x. The p99 ratio is as unstable as the mean (5.4-20x) because NVFP4's tail depends on whether a queue formed. Caveats: the main run has means only, so medians are n=2 per precision; the benchmark is closed-loop with all C requests sent at t=0, so part of the TTFT is the start burst; this is a single model/GPU/dataset. At C=64/128 the TTFT gap is only 2-3x (no real saturation), so "latency explodes" is specific to the point where BF16's smaller KV cache (67,584 tokens) fills up. The mechanism (larger KV capacity gives shorter queues, so lower TTFT) is documented for KV-cache quantisation; LMSYS warns that such gains include queueing/admission and are not faster prefill. Not found in a quick search: a direct 4-bit-weights-vs-BF16 TTFT-at-saturation measurement.
 - BF16 `A_c8` TTFT 1137 ms vs 115 ms for NVFP4 is **not** a single outlier or a warm-up artifact: the whole BF16 distribution is shifted (median 1230 ms, std 411 ms) and the point sits on the BF16 queueing trend (TTFT 207 ms at C=1, 1137 at C=8, 2886 at C=32). Hypothesis (not verified, no per-request times were saved): the 8 requests of each wave start together and BF16 prefills ~8k tokens at once (about 1.6 s at its ~5k tok/s prefill rate), while NVFP4 is ~3x faster at prefill. TTFT at C>=8 is queue-dependent; throughput ratios are not affected by this.
 - **CPU / client limits.** The report used to show the *peak* of the busiest CPU core (100% in most points: one sample, usually the start of a bench). The honest number is the *mean over the run* of the busiest core: **8-17% in all 35 points** (BF16 median 9.9%, max 13.7%; NVFP4 median 11.2%, max 16.5%), so no core was saturated on average. The measurement runs already requested 8 CPU cores (`cpu=8`; only the L4 smoke run had fewer). Caveat: psutil inside Modal's sandbox was not validated against a known load. GPU utilisation is lower for NVFP4 than for BF16 in **all 17 pairs of the main run** (e.g. A_c32 59% vs 77%, prefill C_c1 27% vs 61%, ShareGPT C=1 92% vs 97%): the faster format leaves the GPU idle more of the time, which points to non-GPU limits (scheduler, client, request gaps) taking a larger share. That compresses the ratio toward 1, so the measured ratios are more likely to understate the GPU-side gain than to inflate it; it cannot be quantified from this data. The single-stream points (C=1: GPU util 92-97%, busiest core 8%) are the least exposed.
 - The H2d table in `REPORT.md` now reads GPU stats from the per-point raw JSON (rows of the resumed pass had none, hence the earlier `None` columns) and shows the busiest-core *mean*.
@@ -81,11 +90,12 @@ Setup: vLLM 0.34.0, FlashInfer 0.7.3, one RTX PRO 6000 Blackwell Server Edition,
 | 12-03 stage 2, pass 2 (BF16 rest, resumed) | RTX PRO 6000 | $2.020 |
 | 12-03 debug-log run for the autotuner (inconclusive) | RTX PRO 6000 | $0.273 |
 | 12-03 completion run `1203_135000_rep` (B_isl8000 both precisions + repeats) | RTX PRO 6000 | $1.590 |
-| **total, measured or estimated** | | **~$14.4** |
+| 12-03 load run `1203_150545_load` (ShareGPT C=64/128/256, 2 repeats per precision) | RTX PRO 6000 | $1.769 |
+| **total, measured or estimated** | | **~$16.2** |
 | one hung L4 run early on, billing not visible to me | L4 | up to $0.64 (upper bound) |
 
 ## Next steps (not run)
 
 1. Settle why the fp4_gemm autotune stores nothing on sm_120: one more debug run, about $0.3, now that the server log is kept (Finding 2b). Only matters if a tuned NVFP4 number is wanted.
 2. More repeats: A_c1 has n=2 (it is slow), the other anchors n=3; no confidence intervals yet.
-3. B200: not run. Use the `rtx6000_tune`-style probe (`NVFP4_PROFILE=rtx6000_tune`, `NVFP4_TUNE_MIN=<minutes>`) first to see whether winners appear before paying for the full grid. Total spend is already ~$14.4 of the $15 hard cap in the task file, so this needs a decision on the cap.
+3. B200: not run. Use the `rtx6000_tune`-style probe (`NVFP4_PROFILE=rtx6000_tune`, `NVFP4_TUNE_MIN=<minutes>`) first to see whether winners appear before paying for the full grid. Total spend is already ~$16.2, above the $15 hard cap in the task file (the cap was exceeded by the user-approved load run), so B200 needs an explicit decision.

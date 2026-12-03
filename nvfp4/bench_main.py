@@ -63,6 +63,16 @@ def _rep_grid():
     return g
 
 
+def _load_grid():
+    """TTFT under load: ShareGPT at the concurrencies where BF16 enters saturation, two more repeats (the original measurement is in
+    run 1203_112853), per-request TTFTs saved (--save-detailed) so medians and tails can be computed, not only the noisy mean."""
+    g = []
+    for k in (2, 3):
+        for c in (64, 128, 256):
+            g.append(dict(name=f"sharegpt_c{c}_r{k}", ds="sharegpt", c=c, n=_n_for(c, 40)))
+    return g
+
+
 PROFILES = {
     "l4_smoke": dict(gpu="L4", price="L4", cap=(8, 9), models={"bf16": "dbg_bf16", "nvfp4": "dbg_nvfp4"}, max_s=20 * 60,
                      cpu=None, ready_timeout=600, gate_required=False, warm=16, grid=_grid("smoke"), precision_order=["nvfp4", "bf16"], bench_timeout=240),
@@ -70,6 +80,8 @@ PROFILES = {
                     cpu=8, ready_timeout=900, gate_required=True, warm=50, grid=_grid("full"), precision_order=["nvfp4", "bf16"], bench_timeout=900),
     "rtx6000_rep": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=38 * 60,
                         cpu=8, ready_timeout=900, gate_required=True, warm=50, grid=_rep_grid(), precision_order=["nvfp4", "bf16"], bench_timeout=900),
+    "rtx6000_load": dict(gpu="RTX-PRO-6000", price="RTX_PRO_6000", cap=(12, 0), models={"bf16": "bf16", "nvfp4": "nvfp4"}, max_s=40 * 60,
+                         cpu=8, ready_timeout=900, gate_required=True, warm=50, grid=_load_grid(), precision_order=["nvfp4", "bf16"], bench_timeout=900),
     # Pass 1 (and 2, 3...): ONLY build the FlashInfer fp4_gemm autotune cache. NVFP4 server start, wait until ready (= autotune finished),
     # commit the cache volume, stop. FlashInfer's managed store publishes every tuned op as its own file, the cache volume is committed
     # every 30 s, so a timeout loses nothing: the next pass resumes from the ops already tuned. Hard cap 45 min = ~$2.3.
@@ -81,7 +93,7 @@ PROFILES = {
 CFG = PROFILES[PROFILE]
 # the measurement run: fp4_gemm autotune skipped (on sm_120 it produced no winners in 6 full passes, ~2 min each, so it only burned GPU time),
 # and the cache-persistence hook is switched off so it cannot influence the numbers
-BENCH_ENV = {"VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS": "fp4_gemm", "FI_PERSIST_DIR": ""} if PROFILE in ("rtx6000", "rtx6000_rep") else {}
+BENCH_ENV = {"VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS": "fp4_gemm", "FI_PERSIST_DIR": ""} if PROFILE in ("rtx6000", "rtx6000_rep", "rtx6000_load") else {}
 
 app = modal.App(f"nvfp4-bench-{PROFILE}")
 wvol = modal.Volume.from_name(VOL_NAME, version=2)

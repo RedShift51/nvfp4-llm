@@ -24,7 +24,7 @@ The experiment definition (questions, hypotheses H2a-H2d, stage plan) is in [doc
 | prefill-only (ISL 4096, OSL 1) C=1 / 8 / 32 | 2.99 / 2.82 / 2.76 |
 | points where BF16 queues (its KV cache is 3.5x smaller), incl. ISL=8000 | 2.64-3.28 (memory effect on top of speed) |
 
-Caveats: n = 1 per point except three anchors repeated 2-3 times (throughput spread 0.2-2%, TTFT much noisier, no confidence intervals); FlashInfer `fp4_gemm` autotune was skipped because on sm_120 it
+Under load (ShareGPT C=256, `results/rtx6000/1203_150545_load/`): BF16 mean TTFT 8.5-8.6 s in 3/3 runs, NVFP4 0.4-0.8 s (mean ratio 11-21x, unstable), **median TTFT ratio ~30x, stable**; at C=64/128 the TTFT gap is only 2-3x. Caveats: n = 1 per point except anchors repeated 2-3 times (throughput spread 0.2-2%, TTFT much noisier, no confidence intervals); FlashInfer `fp4_gemm` autotune was skipped because on sm_120 it
 produced no winners (Finding 2b), so NVFP4 ran with FlashInfer's default tactics.
 
 **There are no B200 numbers in this repo yet.** The only numbers here are from an L4, which has no FP4 tensor cores: vLLM runs
@@ -42,7 +42,7 @@ raw per-run JSON and the run log next to it. The L4 stage cost about $0.25 for t
 
 ## Findings and spend
 
-[docs/FINDINGS.md](docs/FINDINGS.md) has the bugs found and fixed, the cold-autotune finding (on RTX PRO 6000 the FP4 GEMM autotune yields no winners, so a cold start never finishes; ~$7.7 went into finding that out), the stage 2 result and the spend log (~$14.4 total so far).
+[docs/FINDINGS.md](docs/FINDINGS.md) has the bugs found and fixed, the cold-autotune finding (on RTX PRO 6000 the FP4 GEMM autotune yields no winners, so a cold start never finishes; ~$7.7 went into finding that out), the stage 2 result and the spend log (~$16.2 total so far).
 
 ## Run it
 
