@@ -1,0 +1,22 @@
+{
+ "fi": "0.7.3",
+ "seconds": 560,
+ "usd_est": 0.472,
+ "steps": [
+  {
+   "name": "0_env",
+   "rc": 0
+  },
+  {
+   "name": "1_cutlass_default",
+   "rc": 0
+  },
+  {
+   "name": "2_cutlass_no_streamk",
+   "rc": 0
+  },
+  {
+   "error": "TimeoutExpired('python -I /root/repro_fp4_autotune.py cutlass', 86.158029794693)"
+  }
+ ]
+}

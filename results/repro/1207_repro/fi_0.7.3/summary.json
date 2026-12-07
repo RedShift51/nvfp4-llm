@@ -1,0 +1,27 @@
+{
+ "fi": "0.7.3",
+ "seconds": 71,
+ "usd_est": 0.06,
+ "steps": [
+  {
+   "name": "0_env",
+   "rc": 0
+  },
+  {
+   "name": "1_cutlass_default",
+   "rc": 0
+  },
+  {
+   "name": "2_cutlass_no_streamk",
+   "rc": 0
+  },
+  {
+   "name": "3_cutlass_debuglog",
+   "rc": 0
+  },
+  {
+   "name": "4_backend_auto",
+   "rc": 0
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "fi": "0.7.6.post1",
+ "seconds": 23,
+ "usd_est": 0.019,
+ "steps": [
+  {
+   "name": "0_env",
+   "rc": 0
+  },
+  {
+   "name": "3_cutlass_debuglog",
+   "rc": 0
+  }
+ ]
+}
